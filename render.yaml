@@ -20,3 +20,9 @@ services:
         value: claude-haiku-5-5
       - key: APP_ACCESS_KEY
         sync: false
+      - key: WEB_SEARCH_TOOL
+        value: web_search_20250305
+      - key: OPEN_AGENT_SEARCHES
+        value: "6"
+      - key: OPEN_DAILY_LIMIT
+        value: "40"

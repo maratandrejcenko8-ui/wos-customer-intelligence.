@@ -915,17 +915,252 @@ def _live_worker(jid, mp, creds, start, end, d_from, d_to, brand):
         CREDS.set(None)
 
 
+# ----------------------------------------------------------------------------
+# Разбор без ключа: открытые источники.
+# 1) открытый каталог и отзывы Wildberries (без токена продавца);
+# 2) ИИ-агент с веб-поиском (нужен ANTHROPIC_API_KEY) ищет отзывы на открытых сайтах.
+# Данные собираются только из публичных страниц. Это неофициальные адреса площадки:
+# они могут измениться или временно не отвечать, тогда отчёт строится по тому, что найдено.
+# ----------------------------------------------------------------------------
+BROWSER_UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
+              'Chrome/124.0 Safari/537.36')
+WB_PUBLIC_SEARCH = ['https://search.wb.ru/exactmatch/ru/common/v13/search',
+                    'https://search.wb.ru/exactmatch/ru/common/v9/search']
+WB_PUBLIC_CARD = 'https://card.wb.ru/cards/v2/detail'
+WB_PUBLIC_FEEDBACKS = ['https://feedbacks1.wb.ru/feedbacks/v2/{imt}', 'https://feedbacks2.wb.ru/feedbacks/v2/{imt}',
+                       'https://feedbacks1.wb.ru/feedbacks/v1/{imt}', 'https://feedbacks2.wb.ru/feedbacks/v1/{imt}']
+OPEN_MAX_PRODUCTS = 12
+OPEN_PER_PRODUCT = 60
+OPEN_MAX_REVIEWS = 400
+OPEN_DAY = {'day': '', 'n': 0}
+
+
+def open_daily_limit():
+    try:
+        return int(os.getenv('OPEN_DAILY_LIMIT', '40'))
+    except ValueError:
+        return 40
+
+
+def public_json(url, params=None, timeout=20):
+    """GET публичного JSON. Любая ошибка даёт None: сбой одного источника не ломает отчёт."""
+    if params:
+        url += '?' + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={'User-Agent': BROWSER_UA, 'Accept': 'application/json,text/plain,*/*',
+                                               'Accept-Language': 'ru-RU,ru;q=0.9', 'Origin': 'https://www.wildberries.ru',
+                                               'Referer': 'https://www.wildberries.ru/'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode('utf-8', 'replace'))
+    except Exception:
+        return None
+
+
+def brand_key(s):
+    return re.sub(r'[^0-9a-zа-яё]+', '', str(s or '').lower())
+
+
+def wb_public_products(brand):
+    """Товары бренда из открытого поиска WB. Берём только товары, у которых бренд совпадает с запросом."""
+    want = brand_key(brand)
+    for base in WB_PUBLIC_SEARCH:
+        j = public_json(base, {'ab_testing': 'false', 'appType': 1, 'curr': 'rub', 'dest': -1257786, 'lang': 'ru',
+                               'page': 1, 'query': brand, 'resultset': 'catalog', 'sort': 'popular', 'spp': 30,
+                               'suppressSpellcheck': 'false'})
+        if not isinstance(j, dict):
+            continue
+        data = j.get('data') if isinstance(j.get('data'), dict) else j
+        items = data.get('products') or []
+        out = []
+        for p in items:
+            bk = brand_key(p.get('brand'))
+            if not want or not bk or not (want in bk or bk in want):
+                continue
+            out.append({'nm': p.get('id'), 'imt': p.get('root') or p.get('imtId'), 'name': str(p.get('name') or '')[:120],
+                        'brand': p.get('brand'), 'count': int(p.get('feedbacks') or 0)})
+        if out:
+            return out
+    return []
+
+
+def wb_public_imt(nm):
+    j = public_json(WB_PUBLIC_CARD, {'appType': 1, 'curr': 'rub', 'dest': -1257786, 'spp': 30, 'nm': nm})
+    if isinstance(j, dict):
+        data = j.get('data') if isinstance(j.get('data'), dict) else j
+        for p in data.get('products') or []:
+            if p.get('root') or p.get('imtId'):
+                return p.get('root') or p.get('imtId')
+    return None
+
+
+def wb_public_text(f):
+    parts = []
+    if f.get('text'):
+        parts.append(str(f['text']).strip())
+    if f.get('pros'):
+        parts.append('Достоинства: ' + str(f['pros']).strip())
+    if f.get('cons'):
+        parts.append('Недостатки: ' + str(f['cons']).strip())
+    return ' '.join(p for p in parts if p)
+
+
+def open_wb_reviews(brand, progress=None):
+    notes = []
+    products = wb_public_products(brand)
+    if not products:
+        return [], ['Wildberries: товары бренда в открытом каталоге не найдены или каталог сейчас не отвечает.']
+    products = [p for p in products if p['count'] > 0] or products
+    products.sort(key=lambda p: p['count'], reverse=True)
+    rows, seen_imt, seen_text, used = [], set(), set(), 0
+    for p in products:
+        if used >= OPEN_MAX_PRODUCTS or len(rows) >= OPEN_MAX_REVIEWS:
+            break
+        imt = p['imt'] or wb_public_imt(p['nm'])
+        if not imt or imt in seen_imt:
+            continue
+        seen_imt.add(imt)
+        if progress:
+            progress(f'Wildberries: читаем отзывы, товар {used + 1} из {min(len(products), OPEN_MAX_PRODUCTS)}…')
+        feedbacks = None
+        for tpl in WB_PUBLIC_FEEDBACKS:
+            j = public_json(tpl.format(imt=imt))
+            if isinstance(j, dict) and isinstance(j.get('feedbacks'), list):
+                feedbacks = j['feedbacks']
+                break
+        used += 1
+        time.sleep(0.4)
+        if not feedbacks:
+            continue
+        got = 0
+        for f in feedbacks:
+            text = wb_public_text(f)
+            if len(text) < 15:
+                continue
+            k = text[:120].lower()
+            if k in seen_text:
+                continue
+            seen_text.add(k)
+            rating = f.get('productValuation')
+            created = str(f.get('createdDate') or '')[:10]
+            rows.append({'source': 'Wildberries (открытые отзывы)', 'product': p['name'] or 'Товар бренда',
+                         'rating': float(rating) if rating else None, 'date': created, 'text': text,
+                         'url': f"https://www.wildberries.ru/catalog/{p['nm']}/detail.aspx" if p.get('nm') else ''})
+            got += 1
+            if got >= OPEN_PER_PRODUCT:
+                break
+    if not rows:
+        notes.append('Wildberries: товары найдены, но открытые отзывы получить не удалось (площадка могла ограничить запросы).')
+    else:
+        notes.append(f'Wildberries: открытые отзывы по {used} товарам бренда, всего {len(rows)}. Это отзывы из публичной выдачи, а не вся база кабинета.')
+    return rows, notes
+
+
+def open_agent_search(brand):
+    """ИИ-агент с веб-поиском собирает дословные отзывы с открытых сайтов. Выдумывать тексты ему запрещено."""
+    key = os.getenv('ANTHROPIC_API_KEY')
+    if not key:
+        return [], ['Поиск ИИ-агентом по открытым сайтам выключен: на сервере не задан ANTHROPIC_API_KEY.']
+    try:
+        uses = max(1, min(int(os.getenv('OPEN_AGENT_SEARCHES', '6')), 12))
+    except ValueError:
+        uses = 6
+    task = (f'Найди в открытых источниках реальные отзывы покупателей о бренде одежды «{brand}»: Wildberries, Ozon, '
+            'Яндекс Маркет, Отзовик, IRecommend, Яндекс Карты, сайт бренда, соцсети, форумы. '
+            'Верни ТОЛЬКО JSON-массив до 40 объектов вида '
+            '{"source": "название сайта", "url": "ссылка на страницу с отзывом", "product": "товар или пусто", '
+            '"rating": число от 1 до 5 или null, "text": "дословная цитата отзыва покупателя", "date": "ГГГГ-ММ-ДД или пусто"}. '
+            'Правила: текст только дословный и только реальный; ничего не придумывай и не пересказывай; '
+            'не включай ответы продавца, рекламные тексты и отзывы о других брендах; '
+            'если реальных отзывов не нашёл, верни [].')
+    body = {'model': os.getenv('ANTHROPIC_MODEL', 'claude-haiku-5-5'), 'max_tokens': 6000,
+            'tools': [{'type': os.getenv('WEB_SEARCH_TOOL', 'web_search_20250305'), 'name': 'web_search', 'max_uses': uses}],
+            'messages': [{'role': 'user', 'content': task}]}
+    req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode('utf-8'), method='POST',
+                                 headers={'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=150) as response:
+            ai = json.loads(response.read().decode('utf-8'))
+    except Exception:
+        return [], ['ИИ-агент не ответил: проверьте ANTHROPIC_API_KEY, модель и название инструмента поиска (WEB_SEARCH_TOOL).']
+    text_out = ''.join(c.get('text', '') for c in ai.get('content', []) if c.get('type') == 'text')
+    s, e = text_out.find('['), text_out.rfind(']')
+    if s == -1 or e <= s:
+        return [], ['ИИ-агент не нашёл отзывов на открытых сайтах.']
+    try:
+        items = json.loads(text_out[s:e + 1])
+    except ValueError:
+        return [], ['ИИ-агент вернул ответ в неверном формате.']
+    rows, seen = [], set()
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict):
+            continue
+        text = str(it.get('text') or '').strip()
+        url = str(it.get('url') or '').strip()
+        if len(text) < 20 or not url.startswith('http') or text[:100].lower() in seen:
+            continue
+        seen.add(text[:100].lower())
+        try:
+            rating = float(it.get('rating')) if it.get('rating') not in (None, '') else None
+        except (TypeError, ValueError):
+            rating = None
+        if rating is not None and not (1 <= rating <= 5):
+            rating = None
+        host = urllib.parse.urlparse(url).netloc.replace('www.', '')
+        rows.append({'source': f'Открытый сайт: {host}', 'product': str(it.get('product') or '').strip()[:120] or 'Бренд в целом',
+                     'rating': rating, 'date': str(it.get('date') or '')[:10], 'text': text[:1500], 'url': url[:500]})
+        if len(rows) >= 40:
+            break
+    if rows:
+        return rows, [f'Открытые сайты: ИИ-агент нашёл {len(rows)} отзывов. Цитаты собраны автоматически, у каждой есть ссылка на источник: выборочно проверьте их.']
+    return [], ['ИИ-агент не нашёл отзывов на открытых сайтах.']
+
+
+def _open_worker(jid, brand):
+    try:
+        notes, wb_rows, ag_rows = [], [], []
+        _live_set(jid, progress='Wildberries: ищем товары бренда в открытом каталоге…')
+        wb_rows, n1 = open_wb_reviews(brand, progress=lambda t: _live_set(jid, progress=t))
+        notes += n1
+        _live_set(jid, progress=f'Wildberries: найдено {len(wb_rows)}. ИИ-агент ищет отзывы на открытых сайтах…')
+        ag_rows, n2 = open_agent_search(brand)
+        notes += n2
+        rows = wb_rows + ag_rows
+        if not rows:
+            raise ConnectorError('Открытых отзывов по этому бренду найти не удалось. Проверьте написание названия '
+                                 '(как на карточках Wildberries) или подключите свой ключ API на соседних вкладках.', 404)
+        _live_set(jid, progress=f'Отзывов: {len(rows)}. Анализируем…')
+        result = report(rows, use_ai=bool(os.getenv('ANTHROPIC_API_KEY')), brand=brand)
+        result['notes'] = notes + result.get('notes', []) + [
+            'Отчёт по открытым источникам: выборка неполная и могла попасть не вся база отзывов бренда. Для полной картины используйте разбор по ключу кабинета.']
+        result.update({'origin': 'open', 'fetch_errors': [],
+                       'fetch': {'open_wb': {'products': 0, 'fetched': len(wb_rows), 'new': len(wb_rows)},
+                                 'open_web': {'products': 0, 'fetched': len(ag_rows), 'new': len(ag_rows)}}})
+        _live_set(jid, status='done', result=result, progress='Готово')
+    except ConnectorError as e:
+        _live_set(jid, status='error', error=e.message)
+    except HTTPException as e:
+        _live_set(jid, status='error', error=str(e.detail))
+    except Exception:
+        _live_set(jid, status='error', error='Не удалось сформировать отчёт. Попробуйте ещё раз позже.')
+
+
 def live_start(body, ip='anon', run_async=True):
     mp = (body.marketplace or '').strip()
-    if mp == 'wildberries':
+    open_mode = mp == 'open'
+    brand = (body.brand or '').strip()[:80]
+    if open_mode:
+        if len(brand) < 2:
+            raise HTTPException(400, 'Укажите название бренда.')
+        creds = start = end = d_from = d_to = None
+    elif mp == 'wildberries':
         creds = {'wb': _clean_secret(body.wb_token, 'токен Wildberries', 20)}
     elif mp == 'ozon':
         creds = {'oz_id': _clean_secret(body.ozon_client_id, 'Client-Id Ozon', 3),
                  'oz_key': _clean_secret(body.ozon_api_key, 'Api-Key Ozon', 20)}
     else:
-        raise HTTPException(400, 'Выберите Wildberries или Ozon.')
-    start, end, d_from, d_to = period_bounds(body.date_from, body.date_to)
-    brand = (body.brand or '').strip()[:80]
+        raise HTTPException(400, 'Выберите Wildberries, Ozon или разбор без ключа.')
+    if not open_mode:
+        start, end, d_from, d_to = period_bounds(body.date_from, body.date_to)
     now = time.time()
     with LIVE_LOCK:
         for k in [k for k, j in LIVE_JOBS.items() if now - j['created'] > LIVE_TTL]:
@@ -935,15 +1170,25 @@ def live_start(body, ip='anon', run_async=True):
             raise HTTPException(429, 'Слишком много запусков. Попробуйте через час.')
         if sum(1 for j in LIVE_JOBS.values() if j['status'] == 'running') >= LIVE_MAX_RUNNING:
             raise HTTPException(429, 'Сервер сейчас занят другими отчётами. Повторите через пару минут.')
+        if open_mode:
+            today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+            if OPEN_DAY['day'] != today:
+                OPEN_DAY.update(day=today, n=0)
+            if OPEN_DAY['n'] >= open_daily_limit():
+                raise HTTPException(429, 'Дневной лимит разборов без ключа исчерпан. Попробуйте завтра или используйте свой ключ API.')
+            OPEN_DAY['n'] += 1
         hits.append(now)
         LIVE_HITS[ip] = hits
         jid = uuid.uuid4().hex
         LIVE_JOBS[jid] = {'status': 'running', 'progress': 'Запускаем…', 'created': now, 'result': None, 'error': None}
-    args = (jid, mp, creds, start, end, d_from, d_to, brand)
-    if run_async:
-        threading.Thread(target=_live_worker, args=args, daemon=True).start()
+    if open_mode:
+        target, args = _open_worker, (jid, brand)
     else:
-        _live_worker(*args)
+        target, args = _live_worker, (jid, mp, creds, start, end, d_from, d_to, brand)
+    if run_async:
+        threading.Thread(target=target, args=args, daemon=True).start()
+    else:
+        target(*args)
     return {'job': jid}
 
 
