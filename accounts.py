@@ -1,9 +1,10 @@
-"""Аккаунты WOS VoC: вход по коду на почту, сохранённые разборы, баланс.
-Подключение в app.py (две строки в конце): import accounts / app.include_router(accounts.router)
-Включается переменной REGISTRATION=on и настройками почты SMTP_USER, SMTP_PASS."""
+"""Аккаунты WOS VoC: вход по коду (Telegram-бот или почта), сохранённые разборы, баланс.
+Подключение в app.py (в конце): import accounts / app.include_router(accounts.router)
+Включается переменной REGISTRATION=on и хотя бы одним способом входа:
+  TELEGRAM_BOT_TOKEN (бесплатно, работает на бесплатном Render) или SMTP_USER + SMTP_PASS (нужен платный Render)."""
 import hashlib, hmac, json, os, re, secrets, smtplib, sqlite3, ssl, threading, time
+import urllib.request
 from contextlib import contextmanager
-from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -19,9 +20,11 @@ EMAIL_RE = re.compile(r'^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s.]{2,}$')
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL,
-  consent_at INTEGER NOT NULL, policy_version TEXT NOT NULL, credits INTEGER NOT NULL DEFAULT 0, last_login INTEGER);
+  consent_at INTEGER NOT NULL, policy_version TEXT NOT NULL, credits INTEGER NOT NULL DEFAULT 0, last_login INTEGER, label TEXT);
 CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, salt TEXT NOT NULL, expires INTEGER NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0, sent_at INTEGER NOT NULL, consent_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tg_logins(nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL, consent_at INTEGER NOT NULL, tg_id INTEGER,
+  label TEXT, code_hash TEXT, salt TEXT, attempts INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at INTEGER NOT NULL, title TEXT NOT NULL, total INTEGER NOT NULL, data TEXT NOT NULL);
@@ -30,6 +33,7 @@ CREATE INDEX IF NOT EXISTS idx_reports_user ON reports(user_id, created_at);
 _ready = False
 _lock = threading.Lock()
 _hits = {}
+_tg = {'user': None, 'hook': False}
 
 
 class MailError(Exception):
@@ -46,6 +50,10 @@ def db():
     try:
         if not _ready:
             conn.executescript(SCHEMA)
+            try:
+                conn.execute('ALTER TABLE users ADD COLUMN label TEXT')
+            except sqlite3.OperationalError:
+                pass
             conn.commit()
             _ready = True
         yield conn
@@ -61,10 +69,15 @@ def smtp_ready():
     return bool(os.getenv('SMTP_USER', '').strip() and os.getenv('SMTP_PASS', '').strip())
 
 
+def tg_token():
+    return os.getenv('TELEGRAM_BOT_TOKEN', '').strip()
+
+
 def enabled():
-    return os.getenv('REGISTRATION', '').strip().lower() in ('on', '1', 'true', 'yes') and smtp_ready()
+    return os.getenv('REGISTRATION', '').strip().lower() in ('on', '1', 'true', 'yes') and (smtp_ready() or bool(tg_token()))
 
 
+# ---- почта (нужен платный Render: на бесплатном SMTP-порты закрыты) ----
 def send_mail(to, code):
     user = os.getenv('SMTP_USER', '').strip()
     host = os.getenv('SMTP_HOST', 'smtp.mail.me.com').strip()
@@ -79,7 +92,7 @@ def send_mail(to, code):
                     'Мы используем вашу почту только для входа и связи по аккаунту.%s\n' % (code, ('\nПолитика конфиденциальности: ' + site + '/#privacy') if site else ''))
     try:
         ctx = ssl.create_default_context()
-        s = smtplib.SMTP_SSL(host, port, timeout=15, context=ctx) if port == 465 else smtplib.SMTP(host, port, timeout=15)
+        s = smtplib.SMTP_SSL(host, port, timeout=10, context=ctx) if port == 465 else smtplib.SMTP(host, port, timeout=10)
         try:
             if port != 465:
                 s.starttls(context=ctx)
@@ -91,9 +104,67 @@ def send_mail(to, code):
             except Exception:
                 pass
     except Exception as e:
+        print('mail error: %s %s (host=%s port=%s user=%s)' % (type(e).__name__, str(e)[:200], host, port, user), flush=True)
         raise MailError(type(e).__name__)
 
 
+# ---- Telegram-бот (бесплатно, только HTTPS) ----
+def tg_api(method, payload, timeout=10):
+    req = urllib.request.Request('https://api.telegram.org/bot%s/%s' % (tg_token(), method),
+                                 data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'}, method='POST')
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode('utf-8'))
+
+
+def tg_secret():
+    return hashlib.sha256(('wos-hook:' + tg_token()).encode()).hexdigest()[:32]
+
+
+def tg_username():
+    if _tg['user']:
+        return _tg['user']
+    try:
+        u = (tg_api('getMe', {}).get('result') or {}).get('username')
+    except Exception as e:
+        print('telegram getMe error: %s %s' % (type(e).__name__, str(e)[:100]), flush=True)
+        u = None
+    if u:
+        _tg['user'] = u
+    return u
+
+
+def tg_say(chat_id, text):
+    try:
+        tg_api('sendMessage', {'chat_id': chat_id, 'text': text})
+    except Exception as e:
+        print('telegram send error: %s %s' % (type(e).__name__, str(e)[:100]), flush=True)
+
+
+def _base(request):
+    site = os.getenv('SITE_URL', '').strip().rstrip('/')
+    if site:
+        return site
+    return 'https://' + (request.headers.get('x-forwarded-host') or request.headers.get('host') or '')
+
+
+def tg_hook(base):
+    if _tg['hook'] or not tg_token():
+        return
+    _tg['hook'] = True
+
+    def run():
+        try:
+            r = tg_api('setWebhook', {'url': base + '/api/tg/webhook', 'secret_token': tg_secret(), 'allowed_updates': ['message']})
+            if not r.get('ok'):
+                _tg['hook'] = False
+                print('telegram setWebhook failed: %s' % str(r)[:200], flush=True)
+        except Exception as e:
+            _tg['hook'] = False
+            print('telegram setWebhook error: %s %s' % (type(e).__name__, str(e)[:100]), flush=True)
+    threading.Thread(target=run, daemon=True).start()
+
+
+# ---- общее ----
 def _now():
     return int(time.time())
 
@@ -113,6 +184,12 @@ def _limit(key, limit, window=3600):
         if len(_hits) > 5000:
             for k in [k for k, v in _hits.items() if not v or now - v[-1] > window]:
                 _hits.pop(k, None)
+
+
+def _undo(key):
+    with _lock:
+        if _hits.get(key):
+            _hits[key].pop()
 
 
 def _ip(request):
@@ -142,7 +219,7 @@ def get_user(request):
     if not token or len(token) > 100:
         return None
     with db() as conn:
-        row = conn.execute('SELECT u.id,u.email,u.credits FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?',
+        row = conn.execute('SELECT u.id,u.email,u.credits,u.label FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?',
                            (hashlib.sha256(token.encode()).hexdigest(), _now())).fetchone()
     return dict(row) if row else None
 
@@ -155,7 +232,26 @@ def _need_user(request):
 
 
 def _public(u):
-    return {'email': u['email'], 'credits': u['credits']}
+    return {'email': u['email'], 'label': u.get('label') or u['email'], 'credits': u['credits']}
+
+
+def _start_session(conn, request, response, ident, label, consent_at):
+    now = _now()
+    u = conn.execute('SELECT id,email,credits,label FROM users WHERE email=?', (ident,)).fetchone()
+    if not u:
+        cur = conn.execute('INSERT INTO users(email,created_at,consent_at,policy_version,last_login,label) VALUES(?,?,?,?,?,?)',
+                           (ident, now, consent_at, POLICY_VERSION, now, label))
+        u = {'id': cur.lastrowid, 'email': ident, 'credits': 0, 'label': label}
+    else:
+        u = dict(u)
+        u['label'] = label or u.get('label')
+        conn.execute('UPDATE users SET last_login=?, label=? WHERE id=?', (now, u['label'], u['id']))
+    conn.execute('DELETE FROM sessions WHERE expires<?', (now,))
+    token = secrets.token_urlsafe(32)
+    conn.execute('INSERT INTO sessions(token_hash,user_id,expires) VALUES(?,?,?)', (hashlib.sha256(token.encode()).hexdigest(), u['id'], now + SESSION_TTL))
+    secure = request.headers.get('x-forwarded-proto', request.url.scheme) == 'https'
+    response.set_cookie(COOKIE, token, max_age=SESSION_TTL, httponly=True, samesite='lax', secure=secure, path='/')
+    return u
 
 
 router = APIRouter(prefix='/api')
@@ -165,16 +261,21 @@ router = APIRouter(prefix='/api')
 def auth_status(request: Request):
     on = enabled()
     u = get_user(request) if on else None
-    return {'enabled': on, 'user': _public(u) if u else None}
+    if on and tg_token():
+        tg_hook(_base(request))
+    return {'enabled': on, 'methods': {'telegram': bool(tg_token()), 'email': smtp_ready()}, 'user': _public(u) if u else None}
 
 
+# ---- вход по почте ----
 @router.post('/auth/request')
 def auth_request(request: Request, body: dict):
     _csrf(request)
     _need_enabled()
+    if not smtp_ready():
+        raise HTTPException(503, 'Вход по почте сейчас недоступен.')
     email = _norm_email(body.get('email'))
     if body.get('consent') is not True:
-        raise HTTPException(400, 'Нужно согласие на обработку почты.')
+        raise HTTPException(400, 'Нужно согласие на обработку данных.')
     _limit(('ip', _ip(request)), 20)
     _limit(('em', email), 5)
     now = _now()
@@ -187,6 +288,8 @@ def auth_request(request: Request, body: dict):
     try:
         send_mail(email, code)
     except MailError:
+        _undo(('ip', _ip(request)))
+        _undo(('em', email))
         raise HTTPException(502, 'Не удалось отправить письмо. Проверьте адрес или попробуйте позже.')
     with db() as conn:
         conn.execute('INSERT OR REPLACE INTO codes(email,code_hash,salt,expires,attempts,sent_at,consent_at) VALUES(?,?,?,?,0,?,?)',
@@ -215,23 +318,92 @@ def auth_verify(request: Request, response: Response, body: dict):
             conn.commit()
             raise HTTPException(400, 'Неверный код.')
         conn.execute('DELETE FROM codes WHERE email=?', (email,))
-        u = conn.execute('SELECT id,email,credits FROM users WHERE email=?', (email,)).fetchone()
-        if not u:
-            cur = conn.execute('INSERT INTO users(email,created_at,consent_at,policy_version,last_login) VALUES(?,?,?,?,?)',
-                               (email, now, row['consent_at'], POLICY_VERSION, now))
-            u = {'id': cur.lastrowid, 'email': email, 'credits': 0}
-        else:
-            u = dict(u)
-            conn.execute('UPDATE users SET last_login=? WHERE id=?', (now, u['id']))
-        conn.execute('DELETE FROM sessions WHERE expires<?', (now,))
-        token = secrets.token_urlsafe(32)
-        conn.execute('INSERT INTO sessions(token_hash,user_id,expires) VALUES(?,?,?)',
-                     (hashlib.sha256(token.encode()).hexdigest(), u['id'], now + SESSION_TTL))
-    secure = request.headers.get('x-forwarded-proto', request.url.scheme) == 'https'
-    response.set_cookie(COOKIE, token, max_age=SESSION_TTL, httponly=True, samesite='lax', secure=secure, path='/')
+        u = _start_session(conn, request, response, email, None, row['consent_at'])
     return {'user': _public(u)}
 
 
+# ---- вход через Telegram-бота ----
+@router.post('/auth/tg/start')
+def tg_start(request: Request, body: dict):
+    _csrf(request)
+    _need_enabled()
+    if not tg_token():
+        raise HTTPException(503, 'Вход через Telegram сейчас недоступен.')
+    if body.get('consent') is not True:
+        raise HTTPException(400, 'Нужно согласие на обработку данных.')
+    _limit(('tgip', _ip(request)), 20)
+    uname = tg_username()
+    if not uname:
+        _undo(('tgip', _ip(request)))
+        raise HTTPException(502, 'Telegram сейчас недоступен. Попробуйте позже.')
+    tg_hook(_base(request))
+    nonce = secrets.token_urlsafe(9)
+    now = _now()
+    with db() as conn:
+        conn.execute('DELETE FROM tg_logins WHERE expires<?', (now,))
+        conn.execute('INSERT INTO tg_logins(nonce,expires,consent_at) VALUES(?,?,?)', (nonce, now + CODE_TTL, now))
+    return {'nonce': nonce, 'link': 'https://t.me/%s?start=%s' % (uname, nonce)}
+
+
+@router.post('/tg/webhook')
+def tg_webhook(request: Request, body: dict):
+    if not tg_token() or not hmac.compare_digest(request.headers.get('x-telegram-bot-api-secret-token', '').encode(), tg_secret().encode()):
+        raise HTTPException(403, 'Forbidden')
+    msg = body.get('message') or {}
+    frm, chat = msg.get('from') or {}, msg.get('chat') or {}
+    chat_id, text = chat.get('id'), str(msg.get('text') or '').strip()
+    if not isinstance(chat_id, int) or chat.get('type') != 'private' or frm.get('is_bot'):
+        return {'ok': True}
+    try:
+        _limit(('tgu', chat_id), 15)
+    except HTTPException:
+        return {'ok': True}
+    m = re.match(r'^/start\s+([A-Za-z0-9_-]{6,64})$', text)
+    if not m:
+        tg_say(chat_id, 'Это бот входа на сайт WOS VoC. Вернитесь на сайт и нажмите «Войти через Telegram».')
+        return {'ok': True}
+    now = _now()
+    reply = 'Ссылка устарела. Вернитесь на сайт и нажмите «Войти через Telegram» ещё раз.'
+    with db() as conn:
+        row = conn.execute('SELECT * FROM tg_logins WHERE nonce=? AND expires>?', (m.group(1), now)).fetchone()
+        if row and (row['tg_id'] in (None, chat_id)):
+            code = '%06d' % secrets.randbelow(10 ** 6)
+            salt = secrets.token_hex(8)
+            label = ('@' + str(frm['username'])[:40]) if frm.get('username') else (str(frm.get('first_name') or 'Telegram')[:40])
+            conn.execute('UPDATE tg_logins SET tg_id=?,label=?,code_hash=?,salt=?,attempts=0 WHERE nonce=?', (chat_id, label, _h(salt, code), salt, m.group(1)))
+            reply = 'Код для входа в WOS VoC: %s\nОн действует 10 минут. Если вы не запрашивали код, просто проигнорируйте это сообщение.' % code
+    tg_say(chat_id, reply)
+    return {'ok': True}
+
+
+@router.post('/auth/tg/verify')
+def tg_verify(request: Request, response: Response, body: dict):
+    _csrf(request)
+    _need_enabled()
+    nonce = str(body.get('nonce') or '')[:64]
+    code = re.sub(r'\D', '', str(body.get('code') or ''))
+    _limit(('tgv', _ip(request)), 40)
+    now = _now()
+    with db() as conn:
+        row = conn.execute('SELECT * FROM tg_logins WHERE nonce=?', (nonce,)).fetchone()
+        if not row or row['expires'] < now:
+            raise HTTPException(400, 'Ссылка устарела. Нажмите «Войти через Telegram» ещё раз.')
+        if not row['tg_id'] or not row['code_hash']:
+            raise HTTPException(400, 'Сначала откройте бота по ссылке и нажмите Start, затем введите код из сообщения.')
+        if row['attempts'] >= MAX_ATTEMPTS:
+            conn.execute('DELETE FROM tg_logins WHERE nonce=?', (nonce,))
+            conn.commit()
+            raise HTTPException(400, 'Слишком много неверных попыток. Начните вход заново.')
+        if len(code) != 6 or not hmac.compare_digest(_h(row['salt'], code), row['code_hash']):
+            conn.execute('UPDATE tg_logins SET attempts=attempts+1 WHERE nonce=?', (nonce,))
+            conn.commit()
+            raise HTTPException(400, 'Неверный код.')
+        conn.execute('DELETE FROM tg_logins WHERE nonce=?', (nonce,))
+        u = _start_session(conn, request, response, 'tg:%d' % row['tg_id'], row['label'], row['consent_at'])
+    return {'user': _public(u)}
+
+
+# ---- аккаунт ----
 @router.post('/auth/logout')
 def auth_logout(request: Request, response: Response):
     _csrf(request)
@@ -303,20 +475,35 @@ def delete_me(request: Request, response: Response):
     return {'deleted': True}
 
 
-@router.post('/admin/credit')
-def admin_credit(request: Request, body: dict):
+# ---- администратор (нужен ADMIN_KEY) ----
+def _admin(request):
     key = os.getenv('ADMIN_KEY', '').strip()
     if not key:
         raise HTTPException(404, 'Not found')
     if not hmac.compare_digest(request.headers.get('x-admin-key', '').encode(), key.encode()):
         raise HTTPException(401, 'Нужен ключ администратора.')
-    email = _norm_email(body.get('email'))
+
+
+@router.get('/admin/users')
+def admin_users(request: Request):
+    _admin(request)
+    with db() as conn:
+        rows = conn.execute('SELECT email AS id, label, credits, created_at FROM users ORDER BY created_at DESC LIMIT 200').fetchall()
+    return {'items': [dict(r) for r in rows]}
+
+
+@router.post('/admin/credit')
+def admin_credit(request: Request, body: dict):
+    _admin(request)
+    ident = str(body.get('user') or body.get('email') or '').strip().lower()
+    if not (EMAIL_RE.match(ident) or re.match(r'^tg:\d{1,15}$', ident)):
+        raise HTTPException(400, 'Укажите почту или идентификатор вида tg:123456.')
     units = body.get('units')
     if not isinstance(units, int) or isinstance(units, bool) or not -10000 <= units <= 10000:
         raise HTTPException(400, 'Укажите целое число единиц.')
     with db() as conn:
-        cur = conn.execute('UPDATE users SET credits=MAX(0,credits+?) WHERE email=?', (units, email))
+        cur = conn.execute('UPDATE users SET credits=MAX(0,credits+?) WHERE email=?', (units, ident))
         if cur.rowcount == 0:
             raise HTTPException(404, 'Пользователь не найден.')
-        credits = conn.execute('SELECT credits FROM users WHERE email=?', (email,)).fetchone()['credits']
-    return {'email': email, 'credits': credits}
+        credits = conn.execute('SELECT credits FROM users WHERE email=?', (ident,)).fetchone()['credits']
+    return {'user': ident, 'credits': credits}

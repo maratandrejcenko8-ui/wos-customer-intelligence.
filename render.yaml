@@ -28,6 +28,8 @@ services:
         value: "40"
       - key: REGISTRATION
         sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
       - key: SMTP_HOST
         value: smtp.mail.me.com
       - key: SMTP_PORT
