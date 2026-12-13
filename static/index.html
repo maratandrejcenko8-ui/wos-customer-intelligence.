@@ -243,9 +243,6 @@ mark{background:rgba(255,236,160,.9);color:#14291f;padding:0 3px;border-radius:2
 }
 @media(max-width:900px){.cov{gap:6px;padding:10px;left:4%;right:4%;top:4%;bottom:4%}.covh i{padding:6px 10px;font-size:18px}.covh h3{font-size:18px;padding:8px}.covh svg{width:26px;margin:6px 10px}.lab{padding:5px 8px;font-size:10px}.cg{gap:6px}.cg div{padding:6px 8px;font-size:12px}.pn1{padding:16px;gap:10px}.pn1 .num{font-size:44px}.pn1 h3{font-size:20px}.pn1 p,.pn1 li{font-size:12.5px}.pn1 ul{gap:5px}.pn1 li{padding-top:5px}}
 @media(max-width:900px){.sl .t{padding:6px 0;font-size:16px}.sl .d{font-size:12.5px;line-height:1.4;padding-left:30px}.sl li.on .d{padding-bottom:8px;max-height:200px}}
-.lgb.acct{color:#fff;min-height:min(72vh,440px);background:linear-gradient(180deg,rgba(8,24,18,.5),rgba(8,24,18,.82)),url("https://wsrv.nl/?url=i.pinimg.com/originals/68/ab/11/68ab11d68875b238c14a26b515f5fa3f.jpg&w=1100&q=78&output=jpg") 50% 30%/cover no-repeat,#0f3d2e}
-.lgb.acct h2,.lgb.acct h3,.lgb.acct p,.lgb.acct li,.lgb.acct b{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}.lgb.acct a{color:#fff}
-.lgb.acct .btn.secondary{background:#fff;color:var(--g);border-color:#fff;text-shadow:none}
 </style></head><body><div class="ag" id="ag" hidden role="dialog" aria-modal="true" aria-labelledby="agh"><div class="agl"><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" srcset="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=800&q=80&output=jpg 800w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg 1400w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=2200&q=80&output=jpg 2200w" sizes="100vw" alt="" decoding="async" loading="lazy" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg'"><span>WOS VoC</span></div><div class="agi">
 <a class="brand" href="#"><span class="bf">WOS VoC</span></a>
 <h2 class="agh" id="agh">Войдите, чтобы <em>сохранять</em> разборы</h2>
@@ -601,9 +598,9 @@ frame();
 var S={fio:'Ульмаскулов Марат Альбертович',inn:'251114225462',email:'maratandrejcenko8@icloud.com'},K='wos_cookie',d=document,m=d.getElementById('lgm'),c=d.getElementById('lgc'),b=d.getElementById('lgd');
 function fill(r){r.querySelectorAll('[data-s]').forEach(function(e){var v=S[e.getAttribute('data-s')];if(v)e.replaceWith(d.createTextNode(v))});r.querySelectorAll('[data-mail]').forEach(function(a){if(S.email){a.href='mailto:'+S.email;a.textContent=S.email}})}
 function show(){m.hidden=false;m.scrollTop=0}
-function op(k){var t=d.getElementById('t-'+k);if(!t)return;b.parentNode.classList.remove('acct');b.innerHTML='';b.appendChild(t.content.cloneNode(true));fill(b);show();try{history.replaceState(null,'','#'+k)}catch(e){}}
+function op(k){var t=d.getElementById('t-'+k);if(!t)return;b.innerHTML='';b.appendChild(t.content.cloneNode(true));fill(b);show();try{history.replaceState(null,'','#'+k)}catch(e){}}
 function cl(){m.hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
-window.wosOpen=function(html,cls){b.parentNode.classList.toggle('acct',!!cls);b.innerHTML=html;show()};window.wosClose=cl;
+window.wosOpen=function(html){b.innerHTML=html;show()};window.wosClose=cl;
 fill(d);
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-d]');if(a){e.preventDefault();op(a.getAttribute('data-d'))}
 if(e.target===m||(e.target.closest&&e.target.closest('.lgx')))cl();if(e.target.hasAttribute&&e.target.hasAttribute('data-r')){try{localStorage.removeItem(K)}catch(x){}cl();c.style.display='flex'}});
@@ -646,7 +643,7 @@ $('acb').addEventListener('click',function(){if(!user){try{sessionStorage.remove
 function account(){api('/api/me/reports').then(function(r){return api('/api/me').then(function(m){return [r,m.user]})}).then(function(a){var it=a[0].items||[],u=a[1];
 wosOpen('<h2>Аккаунт</h2><p>Вы вошли как: <b>'+esc(u.label||u.email)+'</b></p><p>Баланс: <b>'+esc(u.credits)+'</b> разборов. <a data-pay>Пополнить баланс</a>.</p><h3>Мои разборы</h3>'+
 (it.length?it.map(function(x){return '<p><a data-rep="'+esc(x.id)+'">'+esc(x.title)+'</a> · отзывов: '+esc(x.total)+' · '+new Date(x.created_at*1000).toLocaleDateString('ru-RU')+'</p>'}).join(''):'<p>Пока пусто: новые разборы сохраняются здесь автоматически.</p>')+
-'<p style="margin-top:18px"><button class="btn secondary" data-lo type="button" style="height:44px">Выйти</button></p><p><a data-del>Удалить аккаунт и данные</a></p>',1)}).catch(function(e){if(window.toast)toast(e.message)})}
+'<p style="margin-top:18px"><button class="btn secondary" data-lo type="button" style="height:44px">Выйти</button></p><p><a data-del>Удалить аккаунт и данные</a></p>')}).catch(function(e){if(window.toast)toast(e.message)})}
 function out(){setUser(null);wosClose();try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1)}
 d.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
 var r=t.closest('[data-rep]');if(r){api('/api/me/reports/'+encodeURIComponent(r.getAttribute('data-rep'))).then(function(x){x.__saved=1;wosClose();render(x);var mt=$('metrics');if(mt)mt.scrollIntoView({behavior:'smooth',block:'start'})}).catch(function(x){if(window.toast)toast(x.message)});return}
