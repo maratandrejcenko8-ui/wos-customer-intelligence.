@@ -1213,3 +1213,10 @@ def live_get_route(job_id: str):
 
 
 app.include_router(api)
+
+
+try:
+    import accounts
+    app.include_router(accounts.router)
+except Exception as exc:  # аккаунты не должны ронять основной сайт
+    print('accounts disabled:', repr(exc))
