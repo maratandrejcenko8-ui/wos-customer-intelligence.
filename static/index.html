@@ -271,19 +271,21 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 .agi{position:relative;z-index:1;width:100%;max-width:520px;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:10px 10px 0 var(--ink);padding:34px}
 .agh{font:600 clamp(2rem,6vw,3rem)/.98 var(--disp);text-transform:uppercase;margin:14px 0 10px}.agh em{font:italic 500 .86em/1 var(--ital);text-transform:none;color:var(--acct)}
 .agp{color:var(--mut);font-size:.9rem;margin:0 0 10px}.agc{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:var(--mut);margin:14px 0 4px}.agc input{margin-top:3px;accent-color:var(--ink)}
-.agr{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.ag .alt{margin-top:18px}
+.ag a.btn{text-decoration:none;margin:0 0 12px}.agr{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.ag .alt{margin-top:18px}
 .lgacc{height:42px;padding:0 16px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);font:500 .86rem var(--disp);letter-spacing:.09em;text-transform:uppercase;transition:background .3s,color .3s}.lgacc:hover{background:var(--ink);color:var(--paper)}.lgacc[hidden]{display:none}
 </style></head><body><div class="ag" id="ag" hidden role="dialog" aria-modal="true" aria-labelledby="agh"><div class="agi">
 <div class="brand"><div class="logo">W</div><div><strong>WOS <span style="color:var(--acct)">VoC</span></strong><small>Voice of Customer · MVP</small></div></div>
 <h2 class="agh" id="agh">Войдите, чтобы <em>сохранять</em> разборы</h2>
-<p class="agp">Без пароля: пришлём код на вашу почту. Аккаунт создаётся при первом входе, в нём хранятся ваши разборы и баланс.</p>
+<p class="agp">Без пароля: пришлём одноразовый код в Telegram или на почту. Аккаунт создаётся при первом входе, в нём хранятся ваши разборы и баланс.</p>
 <p class="agp" id="agn" hidden style="color:var(--acct)">Режим предпросмотра: регистрация ещё не включена на сервере, отправка кода пока не работает.</p>
-<form id="ag1" novalidate><div class="fields"><label for="agm">Почта</label><input type="email" id="agm" autocomplete="email" inputmode="email" maxlength="254" placeholder="name@example.com" required></div>
-<label class="agc"><input type="checkbox" id="agk"><span>Я даю согласие на обработку моей почты для входа и ведения аккаунта на условиях <a href="#privacy" data-d="privacy">Политики конфиденциальности</a>.</span></label>
+<label class="agc"><input type="checkbox" id="agk"><span>Я даю согласие на обработку моих данных для входа и ведения аккаунта (Telegram ID и имя профиля либо почта) на условиях <a href="#privacy" data-d="privacy">Политики конфиденциальности</a>.</span></label>
+<button class="btn big" type="button" id="agtg" hidden>Войти через Telegram</button>
+<p class="agp" id="agor" hidden style="text-align:center;margin:12px 0 0">или по почте</p>
+<form id="ag1" novalidate hidden><div class="fields"><label for="agm">Почта</label><input type="email" id="agm" autocomplete="email" inputmode="email" maxlength="254" placeholder="name@example.com" required></div>
 <button class="btn big" type="submit" id="agb1">Получить код</button></form>
 <form id="ag2" hidden novalidate><p class="agp" id="agt"></p><div class="fields"><label for="agcd">Код из письма</label><input type="text" id="agcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
 <button class="btn big" type="submit" id="agb2">Войти</button>
-<div class="agr"><button class="linkbtn" type="button" id="agre">Отправить код ещё раз</button><button class="linkbtn" type="button" id="agch">Изменить почту</button></div></form>
+<div class="agr"><button class="linkbtn" type="button" id="agre">Отправить код ещё раз</button><button class="linkbtn" type="button" id="agch">Назад</button></div></form>
 <div class="error" id="age" role="alert"></div>
 <p class="alt"><button class="linkbtn" type="button" id="ags">Продолжить без аккаунта</button> · <a href="#privacy" data-d="privacy">Политика</a> · <a href="#oferta" data-d="oferta">Оферта</a></p>
 </div></div>
@@ -364,8 +366,9 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 <template id="t-privacy"><h2>Политика конфиденциальности</h2><p>Редакция от 13 декабря 2026 года. Сайт ведёт физическое лицо <mark data-s="fio">[ФИО]</mark>, ИНН <mark data-s="inn">[ИНН]</mark>, плательщик налога на профессиональный доход (оператор). Связь: <a data-mail href="mailto:">e-mail</a>, Telegram @marat_ws.</p>
 <table><tr><th>Данные</th><th>Зачем</th><th>Где и сколько хранятся</th></tr>
 <tr><td>Адрес электронной почты, дата согласия и версия политики (при создании аккаунта)</td><td>Вход в аккаунт, связь по аккаунту</td><td>В базе данных аккаунтов на территории РФ, пока вы не удалите аккаунт</td></tr>
+<tr><td>Telegram ID, имя и @username профиля, дата согласия и версия политики (если вы входите через Telegram)</td><td>Вход в аккаунт, отправка кода ботом</td><td>В базе данных аккаунтов на территории РФ, пока вы не удалите аккаунт</td></tr>
 <tr><td>Сохранённые разборы и баланс единиц</td><td>Показать вам ваши отчёты и остаток</td><td>В той же базе, до удаления аккаунта</td></tr>
-<tr><td>Код входа из письма</td><td>Подтвердить, что почта ваша</td><td>Хранится только в виде хэша, 10 минут</td></tr>
+<tr><td>Код входа (из письма или от Telegram-бота)</td><td>Подтвердить, что почта ваша</td><td>Хранится только в виде хэша, 10 минут</td></tr>
 <tr><td>Cookie входа wos_session</td><td>Оставаться в аккаунте</td><td>В вашем браузере до 30 дней или до выхода</td></tr>
 <tr><td>IP-адрес и журналы сервера</td><td>Работа и защита сайта, лимит запусков</td><td>У хостинг-провайдера; в памяти сервиса до часа</td></tr>
 <tr><td>Название бренда, период и другие данные формы</td><td>Сформировать отчёт</td><td>В памяти на время задачи (до 30 минут), затем удаляются; в аккаунте остаётся сохранённый отчёт</td></tr>
@@ -374,10 +377,10 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 <tr><td>Сообщение, которое вы пишете в Telegram или на почту</td><td>Ответить вам</td><td>В Telegram и почте оператора, пока идёт общение</td></tr>
 <tr><td>Ваш IP при загрузке шрифтов Google Fonts</td><td>Показать сайт с нужным шрифтом</td><td>Получает Google (США) по правилам Google</td></tr>
 <tr><td>Выбор по cookie</td><td>Запомнить выбор</td><td>В вашем браузере</td></tr></table>
-<p>Почту мы просим только при создании аккаунта и используем только для кода входа и связи по аккаунту. Рекламные и новостные письма без вашего отдельного согласия не отправляются. Другие формы сайт не содержит; если появится оплата или новая форма, политика будет обновлена до запуска.</p>
+<p>Почту или данные Telegram-профиля мы используем только для кода входа и связи по аккаунту. Рекламные и новостные письма без вашего отдельного согласия не отправляются. Другие формы сайт не содержит; если появится оплата или новая форма, политика будет обновлена до запуска.</p>
 <p><b>Основания.</b> Ваше согласие (галочка при входе), выполнение вашего запроса, защита сайта от злоупотреблений.</p>
-<p><b>Кому передаётся.</b> Хостинг-провайдеру сайта; почтовому сервису, через который отправляются письма с кодом; сервису искусственного интеллекта — только название бренда и тексты открытых отзывов без имён авторов и без вашей почты; Google (шрифты); Telegram, если вы пишете сами. Часть сервисов находится за пределами России. Не вводите персональные данные других людей.</p>
-<p><b>Ваши права.</b> Вы можете в любой момент удалить аккаунт кнопкой «Удалить аккаунт и данные» в разделе «Аккаунт»: почта, разборы и баланс удаляются без возможности восстановления. Вы также можете узнать, какие данные о вас есть, потребовать их исправления и отозвать согласие, написав оператору; ответ — в срок, установленный законом. Вы вправе обратиться в Роскомнадзор.</p>
+<p><b>Кому передаётся.</b> Хостинг-провайдеру сайта; почтовому сервису, через который отправляются письма с кодом; Telegram, через которого бот присылает код входа; сервису искусственного интеллекта — только название бренда и тексты открытых отзывов без имён авторов и без вашей почты; Google (шрифты); Telegram, если вы пишете сами. Часть сервисов находится за пределами России. Не вводите персональные данные других людей.</p>
+<p><b>Ваши права.</b> Вы можете в любой момент удалить аккаунт кнопкой «Удалить аккаунт и данные» в разделе «Аккаунт»: почта или данные Telegram, разборы и баланс удаляются без возможности восстановления. Вы также можете узнать, какие данные о вас есть, потребовать их исправления и отозвать согласие, написав оператору; ответ — в срок, установленный законом. Вы вправе обратиться в Роскомнадзор.</p>
 <p><b>Защита.</b> HTTPS, вход по одноразовому коду без пароля, коды и сессии хранятся в виде хэшей, ограничение числа попыток, секретные ключи не пишутся в журналы. <b>Изменения.</b> Новая редакция действует с момента публикации; при существенных изменениях мы запросим согласие заново.</p></template>
 <template id="t-cookie"><h2>Cookie</h2><p>Сайт использует только необходимое хранение в браузере: ваш выбор в баннере и, если вы вошли в аккаунт, cookie wos_session (хранится до 30 дней или до выхода; защищён от чтения скриптами). Аналитические и рекламные cookie не включены и не будут включены без вашего согласия. Отклонить аналитику можно в баннере или удалить данные в настройках браузера.</p><p><a data-r>Изменить выбор</a></p></template>
 <template id="t-oferta"><h2>Публичная оферта</h2><p>Предложение заключить договор на условиях ниже. Принять оферту можно, оплатив пакет разборов или начав пользоваться платной частью сайта. Пилот и обучение оформляются отдельным счётом или договором.</p>
@@ -641,28 +644,37 @@ var hh=location.hash.slice(1);if(hh==='privacy'||hh==='oferta'||hh==='cookie')op
 </script>
 <script>
 (function(){
-var d=document,$=function(i){return d.getElementById(i)},on=false,user=null,email='',tm=null;
+var d=document,$=function(i){return d.getElementById(i)},on=false,pv=/[?&]auth=1(&|$)/.test(location.search),user=null,email='',tm=null,via='email',nonce='',meth={};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function api(p,m,b){var o={method:m||'GET',headers:{'X-Requested-With':'wos'}};if(b){o.headers['Content-Type']='application/json';o.body=JSON.stringify(b)}
 return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Ошибка '+r.status);return j})})}
 var ag=$('ag'),f1=$('ag1'),f2=$('ag2'),er=$('age');
 function err(t){er.textContent=t||''}
-function gate(v){ag.hidden=!v;d.body.style.overflow=v?'hidden':'';if(v){err('');setTimeout(function(){(f2.hidden?$('agm'):$('agcd')).focus()},50)}}
-var pv=/[?&]auth=1(&|$)/.test(location.search);
+function gate(v){ag.hidden=!v;d.body.style.overflow=v?'hidden':'';if(v)err('')}
 function setUser(u){user=u;var b=$('acb');b.hidden=!(on||pv);b.textContent=u?'Аккаунт':'Войти'}
-function step(n){f1.hidden=n!==1;f2.hidden=n!==2;err('');if(n===2){$('agt').textContent='Мы отправили код на '+email+'. Он действует 10 минут.';$('agcd').value='';cool(60);gate(true)}else gate(true)}
-function cool(s){var b=$('agre');clearInterval(tm);b.disabled=true;(function t(){if(s<=0){b.disabled=false;b.textContent='Отправить код ещё раз';return}b.textContent='Отправить код ещё раз ('+s+' с)';s--;tm=setTimeout(t,1000)})()}
-function ask(){var b=$('agb1');b.disabled=true;err('');return api('/api/auth/request','POST',{email:email,consent:true}).then(function(){step(2)}).catch(function(e){if(/уже отправлен/.test(e.message))step(2);else err(e.message)}).then(function(){b.disabled=false})}
+function step(n,link){var one=n===1;f1.hidden=!one||!meth.email;$('agtg').hidden=!one||!meth.telegram;$('agor').hidden=!one||!(meth.telegram&&meth.email);$('agk').parentNode.hidden=!one;f2.hidden=one;err('');
+if(!one){var t=$('agt');t.textContent='';$('agcd').value='';
+if(via==='tg'){t.appendChild(d.createTextNode('1. Откройте бота и нажмите Start. 2. Бот пришлёт код. 3. Введите его ниже. Ссылка действует 10 минут.'));
+if(link&&/^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[A-Za-z0-9_-]+$/.test(link)){var a=d.createElement('a');a.className='btn secondary';a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Открыть бота в Telegram';a.style.marginTop='12px';t.appendChild(a)}}
+else t.textContent='Мы отправили код на '+email+'. Он действует 10 минут.';cool(via==='tg'?20:60)}
+gate(true)}
+function cool(s){var b=$('agre');clearTimeout(tm);b.disabled=true;(function t(){if(s<=0){b.disabled=false;b.textContent='Отправить код ещё раз';return}b.textContent='Отправить код ещё раз ('+s+' с)';s--;tm=setTimeout(t,1000)})()}
+function ask(){var b=$('agb1');b.disabled=true;b.textContent='Отправляем код…';err('');via='email';return api('/api/auth/request','POST',{email:email,consent:true}).then(function(){step(2)}).catch(function(e){if(/уже отправлен/.test(e.message))step(2);else err(e.message)}).then(function(){b.disabled=false;b.textContent='Получить код'})}
+function tgStart(){var b=$('agtg');b.disabled=true;b.textContent='Готовим ссылку…';err('');via='tg';return api('/api/auth/tg/start','POST',{consent:true}).then(function(r){nonce=r.nonce;step(2,r.link)}).catch(function(e){err(e.message)}).then(function(){b.disabled=false;b.textContent='Войти через Telegram'})}
+function consent(){if(!$('agk').checked){err('Отметьте согласие на обработку данных.');return false}return true}
+$('agtg').addEventListener('click',function(){if(consent())tgStart()});
 f1.addEventListener('submit',function(e){e.preventDefault();email=$('agm').value.trim().toLowerCase();
 if(!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(email)){err('Проверьте адрес почты.');return}
-if(!$('agk').checked){err('Отметьте согласие на обработку почты.');return}ask()});
-f2.addEventListener('submit',function(e){e.preventDefault();var c=$('agcd').value.replace(/\D/g,'');if(c.length!==6){err('Введите 6 цифр из письма.');return}
-var b=$('agb2');b.disabled=true;err('');api('/api/auth/verify','POST',{email:email,code:c}).then(function(r){setUser(r.user);gate(false);try{sessionStorage.removeItem('wos_skip')}catch(x){}if(window.toast)toast('Вы вошли как '+r.user.email)}).catch(function(x){err(x.message)}).then(function(){b.disabled=false})});
-$('agre').addEventListener('click',ask);$('agch').addEventListener('click',function(){clearTimeout(tm);step(1)});
+if(consent())ask()});
+f2.addEventListener('submit',function(e){e.preventDefault();var c=$('agcd').value.replace(/\D/g,'');if(c.length!==6){err('Введите 6 цифр кода.');return}
+var b=$('agb2');b.disabled=true;b.textContent='Проверяем…';err('');
+(via==='tg'?api('/api/auth/tg/verify','POST',{nonce:nonce,code:c}):api('/api/auth/verify','POST',{email:email,code:c})).then(function(r){setUser(r.user);gate(false);try{sessionStorage.removeItem('wos_skip')}catch(x){}if(window.toast)toast('Вы вошли как '+(r.user.label||r.user.email))}).catch(function(x){err(x.message)}).then(function(){b.disabled=false;b.textContent='Войти'})});
+$('agre').addEventListener('click',function(){via==='tg'?tgStart():ask()});
+$('agch').addEventListener('click',function(){clearTimeout(tm);step(1)});
 $('ags').addEventListener('click',function(){try{sessionStorage.setItem('wos_skip','1')}catch(x){}gate(false)});
-$('acb').addEventListener('click',function(){if(!user){try{sessionStorage.removeItem('wos_skip')}catch(x){}step(f2.hidden?1:2);return}account()});
+$('acb').addEventListener('click',function(){if(!user){try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1);return}account()});
 function account(){api('/api/me/reports').then(function(r){return api('/api/me').then(function(m){return [r,m.user]})}).then(function(a){var it=a[0].items||[],u=a[1];
-wosOpen('<h2>Аккаунт</h2><p>Почта: <b>'+esc(u.email)+'</b></p><p>Баланс: <b>'+esc(u.credits)+'</b> разборов. Пополнить можно через заявку в <a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram</a>.</p><h3>Мои разборы</h3>'+
+wosOpen('<h2>Аккаунт</h2><p>Вы вошли как: <b>'+esc(u.label||u.email)+'</b></p><p>Баланс: <b>'+esc(u.credits)+'</b> разборов. Пополнить можно через заявку в <a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram</a>.</p><h3>Мои разборы</h3>'+
 (it.length?it.map(function(x){return '<p><a data-rep="'+esc(x.id)+'">'+esc(x.title)+'</a> · отзывов: '+esc(x.total)+' · '+new Date(x.created_at*1000).toLocaleDateString('ru-RU')+'</p>'}).join(''):'<p>Пока пусто: новые разборы сохраняются здесь автоматически.</p>')+
 '<p style="margin-top:18px"><button class="btn secondary" data-lo type="button" style="height:44px">Выйти</button></p><p><a data-del>Удалить аккаунт и данные</a></p>')}).catch(function(e){if(window.toast)toast(e.message)})}
 function out(){setUser(null);wosClose();try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1)}
@@ -672,7 +684,7 @@ if(t.closest('[data-lo]')){api('/api/auth/logout','POST').catch(function(){}).th
 if(t.closest('[data-del]')){if(confirm('Удалить аккаунт, сохранённые разборы и баланс без возможности восстановления?'))api('/api/me','DELETE').then(out).catch(function(x){if(window.toast)toast(x.message)})}});
 if(typeof window.render==='function'){var _r=window.render;window.render=function(x){_r.apply(this,arguments);
 if(user&&x&&!x.demo&&!x.__saved){x.__saved=1;api('/api/me/reports','POST',{report:x}).then(function(){if(window.toast)toast('Разбор сохранён в аккаунте')}).catch(function(){})}}}
-api('/api/auth/status').then(function(s){on=!!s.enabled;setUser(s.user||null);var sk=false;try{sk=!!sessionStorage.getItem('wos_skip')}catch(x){}$('agn').hidden=on;if((on||pv)&&!s.user&&!sk)step(1)}).catch(function(){if(pv){setUser(null);$('agn').hidden=false;step(1)}});
+api('/api/auth/status').then(function(s){on=!!s.enabled;meth=s.methods||{};if(!on&&pv)meth={telegram:true,email:true};setUser(s.user||null);var sk=false;try{sk=!!sessionStorage.getItem('wos_skip')}catch(x){}$('agn').hidden=on;if((on||pv)&&!s.user&&!sk)step(1)}).catch(function(){if(pv){meth={telegram:true,email:true};setUser(null);$('agn').hidden=false;step(1)}});
 })();
 </script>
 </body></html>
