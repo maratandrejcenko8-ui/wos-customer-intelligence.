@@ -256,8 +256,39 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 @media(max-width:440px){.shell{padding:116px 14px 40px}.panel{padding:18px}.livepanel{padding:20px;box-shadow:6px 6px 0 var(--ink)}.metric{padding:20px 14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .rv{opacity:1;transform:none}.w{transform:none}}
 [hidden]{display:none!important}.seg{grid-template-columns:repeat(3,1fr)}.segbtn{padding:0 6px}.openhint{margin:0 0 18px;padding:14px 16px;background:var(--paper);border-left:4px solid var(--acc);font-size:.88rem;color:var(--mut)}.openhint b{color:var(--ink)}
-</style></head><body><main class="shell"><div class="deco" aria-hidden="true"><span class="grid-lines"></span><span class="sun"></span><span class="sun2"></span></div>
-<header class="top" id="hd"><div class="prog" id="prog"></div><div class="band"></div><div class="hbar"><div class="brand"><div class="logo">W</div><div><strong>WOS <span style="color:var(--acct)">VoC</span></strong><small>Voice of Customer · MVP</small></div></div><nav class="tabs" aria-label="Разделы продукта"><span class="ind" id="ind"></span><button class="tab active" data-tab="voc">Отчёт по отзывам</button><button class="tab" data-tab="conversations">Анализ переписок</button><button class="tab" data-tab="implementation">Как мы работаем</button></nav><div class="top-right"><div class="status" id="status">Подключаемся к серверу…</div><a class="top-cta" href="#pilot">Пилот для бренда</a></div></div></header><section id="tab-voc" class="tab-panel active"><div class="herogrid"><section class="hero2"><div class="eyebrow">WOS Customer Intelligence</div><h1>Узнайте, почему покупатели <em>недовольны</em> вашими товарами</h1><p>Узнайте, на что жалуются покупатели Wildberries и Ozon, за что хвалят и что исправить в первую очередь. Без регистрации и без программистов.</p><div class="cta-row"><button class="btn" id="sampleBtn" type="button">Посмотреть пример</button><a class="btn secondary" href="#livePanel">Получить свой отчёт</a></div><p class="microcopy">Пример откроется сразу, ключ не нужен. Свой отчёт строится по названию бренда из открытых источников или по вашему ключу API.</p><div class="chips"><span>Размер и посадка</span><span>Ткань и пошив</span><span>Цвет и фото</span><span>Что исправить первым</span></div></section>
+
+.lgm{position:fixed;inset:0;z-index:90;background:rgba(21,23,28,.6);overflow:auto;padding:24px 14px}.lgm[hidden]{display:none}
+.lgb{position:relative;max-width:780px;margin:0 auto;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:10px 10px 0 var(--ink);padding:30px}
+.lgb h2{font:600 clamp(1.6rem,4vw,2.4rem)/1 var(--disp);text-transform:uppercase;margin:0 40px 6px 0}.lgb h3{font:500 .95rem var(--disp);letter-spacing:.08em;text-transform:uppercase;margin:20px 0 4px}
+.lgb p,.lgb li{font-size:.86rem;margin:6px 0;color:#2a2d36}.lgb table{width:100%;border-collapse:collapse;font-size:.8rem;margin:10px 0}.lgb td,.lgb th{border:1px solid var(--rule2);padding:7px 9px;text-align:left;vertical-align:top}.lgb th{background:var(--ink);color:var(--paper);font:500 .72rem var(--disp);letter-spacing:.1em;text-transform:uppercase}
+.lgx{position:absolute;right:14px;top:14px;width:38px;height:38px;border:1.5px solid var(--ink);border-radius:50%;background:transparent;font-size:1.3rem;line-height:1}.lgx:hover{background:var(--acc)}
+.lgb mark,.lgf mark{background:#ffd9c7;color:var(--ink);padding:0 3px}.lgf{grid-column:1/-1;margin:0}.lgf a,.lgb a,.ag a{color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+#lgc{position:fixed;left:12px;right:12px;bottom:12px;z-index:80;background:var(--ink);color:var(--paper);border-radius:6px;padding:14px 16px;font-size:.82rem;display:none;gap:12px;align-items:center;flex-wrap:wrap}#lgc p{margin:0;flex:1 1 300px}#lgc a{color:var(--acc)}
+#lgc button{border:1.5px solid var(--paper);background:transparent;color:var(--paper);border-radius:4px;padding:8px 14px;font:500 .8rem var(--disp);letter-spacing:.09em;text-transform:uppercase}#lgc button.m{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.ag{position:fixed;inset:0;z-index:70;background:var(--paper);overflow:auto;display:grid;place-items:center;padding:24px 16px}.ag[hidden]{display:none}
+.ag:before{content:"";position:fixed;right:max(-140px,calc(50% - 720px));top:80px;width:460px;height:460px;border-radius:50%;background:var(--acc);pointer-events:none}
+.ag:after{content:"";position:fixed;right:max(-50px,calc(50% - 630px));top:170px;width:460px;height:460px;border-radius:50%;border:1.5px solid var(--ink);pointer-events:none}
+.agi{position:relative;z-index:1;width:100%;max-width:520px;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:10px 10px 0 var(--ink);padding:34px}
+.agh{font:600 clamp(2rem,6vw,3rem)/.98 var(--disp);text-transform:uppercase;margin:14px 0 10px}.agh em{font:italic 500 .86em/1 var(--ital);text-transform:none;color:var(--acct)}
+.agp{color:var(--mut);font-size:.9rem;margin:0 0 10px}.agc{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:var(--mut);margin:14px 0 4px}.agc input{margin-top:3px;accent-color:var(--ink)}
+.agr{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.ag .alt{margin-top:18px}
+.lgacc{height:42px;padding:0 16px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);font:500 .86rem var(--disp);letter-spacing:.09em;text-transform:uppercase;transition:background .3s,color .3s}.lgacc:hover{background:var(--ink);color:var(--paper)}.lgacc[hidden]{display:none}
+</style></head><body><div class="ag" id="ag" hidden role="dialog" aria-modal="true" aria-labelledby="agh"><div class="agi">
+<div class="brand"><div class="logo">W</div><div><strong>WOS <span style="color:var(--acct)">VoC</span></strong><small>Voice of Customer · MVP</small></div></div>
+<h2 class="agh" id="agh">Войдите, чтобы <em>сохранять</em> разборы</h2>
+<p class="agp">Без пароля: пришлём код на вашу почту. Аккаунт создаётся при первом входе, в нём хранятся ваши разборы и баланс.</p>
+<p class="agp" id="agn" hidden style="color:var(--acct)">Режим предпросмотра: регистрация ещё не включена на сервере, отправка кода пока не работает.</p>
+<form id="ag1" novalidate><div class="fields"><label for="agm">Почта</label><input type="email" id="agm" autocomplete="email" inputmode="email" maxlength="254" placeholder="name@example.com" required></div>
+<label class="agc"><input type="checkbox" id="agk"><span>Я даю согласие на обработку моей почты для входа и ведения аккаунта на условиях <a href="#privacy" data-d="privacy">Политики конфиденциальности</a>.</span></label>
+<button class="btn big" type="submit" id="agb1">Получить код</button></form>
+<form id="ag2" hidden novalidate><p class="agp" id="agt"></p><div class="fields"><label for="agcd">Код из письма</label><input type="text" id="agcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+<button class="btn big" type="submit" id="agb2">Войти</button>
+<div class="agr"><button class="linkbtn" type="button" id="agre">Отправить код ещё раз</button><button class="linkbtn" type="button" id="agch">Изменить почту</button></div></form>
+<div class="error" id="age" role="alert"></div>
+<p class="alt"><button class="linkbtn" type="button" id="ags">Продолжить без аккаунта</button> · <a href="#privacy" data-d="privacy">Политика</a> · <a href="#oferta" data-d="oferta">Оферта</a></p>
+</div></div>
+<main class="shell"><div class="deco" aria-hidden="true"><span class="grid-lines"></span><span class="sun"></span><span class="sun2"></span></div>
+<header class="top" id="hd"><div class="prog" id="prog"></div><div class="band"></div><div class="hbar"><div class="brand"><div class="logo">W</div><div><strong>WOS <span style="color:var(--acct)">VoC</span></strong><small>Voice of Customer · MVP</small></div></div><nav class="tabs" aria-label="Разделы продукта"><span class="ind" id="ind"></span><button class="tab active" data-tab="voc">Отчёт по отзывам</button><button class="tab" data-tab="conversations">Анализ переписок</button><button class="tab" data-tab="implementation">Как мы работаем</button></nav><div class="top-right"><div class="status" id="status">Подключаемся к серверу…</div><button class="lgacc" id="acb" type="button" hidden>Войти</button><a class="top-cta" href="#pilot">Пилот для бренда</a></div></div></header><section id="tab-voc" class="tab-panel active"><div class="herogrid"><section class="hero2"><div class="eyebrow">WOS Customer Intelligence</div><h1>Узнайте, почему покупатели <em>недовольны</em> вашими товарами</h1><p>Узнайте, на что жалуются покупатели Wildberries и Ozon, за что хвалят и что исправить в первую очередь. Без регистрации и без программистов.</p><div class="cta-row"><button class="btn" id="sampleBtn" type="button">Посмотреть пример</button><a class="btn secondary" href="#livePanel">Получить свой отчёт</a></div><p class="microcopy">Пример откроется сразу, ключ не нужен. Свой отчёт строится по названию бренда из открытых источников или по вашему ключу API.</p><div class="chips"><span>Размер и посадка</span><span>Ткань и пошив</span><span>Цвет и фото</span><span>Что исправить первым</span></div></section>
 <aside class="preview" aria-label="Иллюстрация отчёта"><div class="ph"><b>Отчёт по отзывам</b><span>Иллюстрация</span></div>
 <div class="pv-row"><div><span>Размер и посадка</span><span>38%</span></div><i style="--w:38%"></i></div>
 <div class="pv-row"><div><span>Ткань и пошив</span><span>27%</span></div><i style="--w:27%"></i></div>
@@ -277,7 +308,7 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 <div class="fields"><label for="liveBrand" id="brandLabel">Название бренда</label><input type="text" id="liveBrand" maxlength="80" placeholder="Название бренда, как на карточках Wildberries"></div>
 <button class="btn big" id="liveBtn" type="button">Получить отчёт</button>
 <div id="liveProgress" class="progress" hidden></div><div id="liveErr" class="error"></div><p class="alt">Нет доступа к кабинету? Пришлите ссылку на бренд или карточки: <a href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A3%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%BD%D0%B5%D1%82%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%B0%20%D0%BA%20API.%20%D0%A1%D1%81%D1%8B%D0%BB%D0%BA%D0%B8%20%D0%BD%D0%B0%20%D0%B1%D1%80%D0%B5%D0%BD%D0%B4%20%D0%B8%D0%BB%D0%B8%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B8%3A%20" target="_blank" rel="noopener">сделаем пилотный разбор вручную</a>.</p>
-<p class="privacy">🔒 Ключ используется один раз, чтобы загрузить отзывы, и не сохраняется на сервере. Создайте отдельный токен «только чтение» и удалите его после получения отчёта.</p>
+<p class="privacy">🔒 Ключ используется один раз, чтобы загрузить отзывы, и не сохраняется на сервере. Создайте отдельный токен «только чтение» и удалите его после получения отчёта. Нажимая «Получить отчёт», вы подтверждаете, что ознакомились с <a href="#privacy" data-d="privacy">Политикой конфиденциальности</a> и не вводите персональные данные других людей.</p>
 </div>
 
 <details class="panel adv" id="advBlock"><summary>Для агентств и постоянной работы: ключи на сервере и коллекции товаров</summary><div class="panel"><div class="panelhead"><h2>1. Маркетплейсы</h2><span class="tag">Ключи хранятся на сервере</span></div><div id="connectors" class="empty">Загрузка…</div></div>
@@ -326,8 +357,39 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 </div>
 <div class="cross-cta"><a class="btn" href="mailto:maratandrejcenko8@mail.ru?subject=%D0%9E%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%98%D0%98%20%D0%B8%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8E%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC&body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%98%D0%98%20%D0%B8%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0.%20%D0%9A%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F%3A%20%0A%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20">Записаться на консультацию</a><a class="btn secondary" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%98%D0%98%20%D0%B8%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0." target="_blank" rel="noopener">Написать в Telegram</a></div></details>
 <div class="wm" aria-hidden="true">WOS <em>VoC</em></div>
-<footer class="site-footer"><div><strong>WOS Customer Intelligence</strong><p>Единая аналитика покупательского опыта</p></div><div class="footer-links"><a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram · @marat_ws</a><a href="https://www.instagram.com/maratu522/" target="_blank" rel="noopener">Instagram · @maratu522</a><a href="https://maratandrejcenko8-ui.github.io/around-/" target="_blank" rel="noopener">Кейс Around</a><a href="https://maratandrejcenko8-ui.github.io/report/" target="_blank" rel="noopener">Пример отчёта</a></div><small>© WOS Customer Intelligence</small></footer>
-</main><script>
+<footer class="site-footer"><div><strong>WOS Customer Intelligence</strong><p>Единая аналитика покупательского опыта</p></div><div class="footer-links"><a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram · @marat_ws</a><a href="https://www.instagram.com/maratu522/" target="_blank" rel="noopener">Instagram · @maratu522</a><a href="#privacy" data-d="privacy">Политика</a><a href="#oferta" data-d="oferta">Оферта</a><a href="#cookie" data-d="cookie">Cookie</a><a href="https://maratandrejcenko8-ui.github.io/around-/" target="_blank" rel="noopener">Кейс Around</a><a href="https://maratandrejcenko8-ui.github.io/report/" target="_blank" rel="noopener">Пример отчёта</a></div><small class="lgf">Исполнитель: <mark data-s="fio">[ФИО]</mark>, самозанятый, ИНН <mark data-s="inn">[ИНН]</mark> · <a data-mail href="mailto:">e-mail</a> · Сервис независимый и не связан с Wildberries и Ozon.</small><small>© WOS Customer Intelligence</small></footer>
+</main>
+<div class="lgm" id="lgm" hidden role="dialog" aria-modal="true"><div class="lgb"><button class="lgx" type="button" aria-label="Закрыть">×</button><div id="lgd"></div></div></div>
+<div id="lgc" role="dialog" aria-label="Cookie"><p>Сайт использует только необходимое хранение в браузере. Аналитику и рекламные cookie мы не включаем без вашего согласия. Подробнее: <a href="#cookie" data-d="cookie">Cookie</a>.</p><button class="m" data-c="ok" type="button">Понятно</button><button data-c="no" type="button">Отклонить аналитику</button></div>
+<template id="t-privacy"><h2>Политика конфиденциальности</h2><p>Редакция от 13 декабря 2026 года. Сайт ведёт физическое лицо <mark data-s="fio">[ФИО]</mark>, ИНН <mark data-s="inn">[ИНН]</mark>, плательщик налога на профессиональный доход (оператор). Связь: <a data-mail href="mailto:">e-mail</a>, Telegram @marat_ws.</p>
+<table><tr><th>Данные</th><th>Зачем</th><th>Где и сколько хранятся</th></tr>
+<tr><td>Адрес электронной почты, дата согласия и версия политики (при создании аккаунта)</td><td>Вход в аккаунт, связь по аккаунту</td><td>В базе данных аккаунтов на территории РФ, пока вы не удалите аккаунт</td></tr>
+<tr><td>Сохранённые разборы и баланс единиц</td><td>Показать вам ваши отчёты и остаток</td><td>В той же базе, до удаления аккаунта</td></tr>
+<tr><td>Код входа из письма</td><td>Подтвердить, что почта ваша</td><td>Хранится только в виде хэша, 10 минут</td></tr>
+<tr><td>Cookie входа wos_session</td><td>Оставаться в аккаунте</td><td>В вашем браузере до 30 дней или до выхода</td></tr>
+<tr><td>IP-адрес и журналы сервера</td><td>Работа и защита сайта, лимит запусков</td><td>У хостинг-провайдера; в памяти сервиса до часа</td></tr>
+<tr><td>Название бренда, период и другие данные формы</td><td>Сформировать отчёт</td><td>В памяти на время задачи (до 30 минут), затем удаляются; в аккаунте остаётся сохранённый отчёт</td></tr>
+<tr><td>Ключ API маркетплейса, если вставлен</td><td>Один раз загрузить отзывы кабинета</td><td>Только в памяти на время отчёта; не сохраняется и не пишется в журналы</td></tr>
+<tr><td>Файл отзывов, если вы его загрузили</td><td>Построить отчёт</td><td>Обрабатывается в памяти, после отчёта не хранится</td></tr>
+<tr><td>Сообщение, которое вы пишете в Telegram или на почту</td><td>Ответить вам</td><td>В Telegram и почте оператора, пока идёт общение</td></tr>
+<tr><td>Ваш IP при загрузке шрифтов Google Fonts</td><td>Показать сайт с нужным шрифтом</td><td>Получает Google (США) по правилам Google</td></tr>
+<tr><td>Выбор по cookie</td><td>Запомнить выбор</td><td>В вашем браузере</td></tr></table>
+<p>Почту мы просим только при создании аккаунта и используем только для кода входа и связи по аккаунту. Рекламные и новостные письма без вашего отдельного согласия не отправляются. Другие формы сайт не содержит; если появится оплата или новая форма, политика будет обновлена до запуска.</p>
+<p><b>Основания.</b> Ваше согласие (галочка при входе), выполнение вашего запроса, защита сайта от злоупотреблений.</p>
+<p><b>Кому передаётся.</b> Хостинг-провайдеру сайта; почтовому сервису, через который отправляются письма с кодом; сервису искусственного интеллекта — только название бренда и тексты открытых отзывов без имён авторов и без вашей почты; Google (шрифты); Telegram, если вы пишете сами. Часть сервисов находится за пределами России. Не вводите персональные данные других людей.</p>
+<p><b>Ваши права.</b> Вы можете в любой момент удалить аккаунт кнопкой «Удалить аккаунт и данные» в разделе «Аккаунт»: почта, разборы и баланс удаляются без возможности восстановления. Вы также можете узнать, какие данные о вас есть, потребовать их исправления и отозвать согласие, написав оператору; ответ — в срок, установленный законом. Вы вправе обратиться в Роскомнадзор.</p>
+<p><b>Защита.</b> HTTPS, вход по одноразовому коду без пароля, коды и сессии хранятся в виде хэшей, ограничение числа попыток, секретные ключи не пишутся в журналы. <b>Изменения.</b> Новая редакция действует с момента публикации; при существенных изменениях мы запросим согласие заново.</p></template>
+<template id="t-cookie"><h2>Cookie</h2><p>Сайт использует только необходимое хранение в браузере: ваш выбор в баннере и, если вы вошли в аккаунт, cookie wos_session (хранится до 30 дней или до выхода; защищён от чтения скриптами). Аналитические и рекламные cookie не включены и не будут включены без вашего согласия. Отклонить аналитику можно в баннере или удалить данные в настройках браузера.</p><p><a data-r>Изменить выбор</a></p></template>
+<template id="t-oferta"><h2>Публичная оферта</h2><p>Предложение заключить договор на условиях ниже. Принять оферту можно, оплатив пакет разборов или начав пользоваться платной частью сайта. Пилот и обучение оформляются отдельным счётом или договором.</p>
+<h3>1. Стороны</h3><p>Исполнитель: <mark data-s="fio">[ФИО]</mark>, самозанятый, ИНН <mark data-s="inn">[ИНН]</mark>. Заказчик — юридическое лицо, ИП или самозанятый, заказывающий разборы для предпринимательской деятельности.</p>
+<h3>2. Предмет</h3><p>Разбор — отчёт об отзывах покупателей бренда на маркетплейсах: темы, их доля в процентах, примеры цитат, рекомендации. Одна единица пакета — один разбор одного бренда; единицы действуют 12 месяцев с даты оплаты.</p>
+<h3>3. Цены</h3><table><tr><th>Пакет</th><th>Цена</th></tr><tr><td>5 разборов</td><td>5 000 ₽</td></tr><tr><td>20 разборов</td><td>16 000 ₽</td></tr><tr><td>50 разборов</td><td>35 000 ₽</td></tr><tr><td>150 разборов (агентства)</td><td>90 000 ₽</td></tr></table><p>НДС не облагается. Изменение цен не влияет на оплаченные пакеты.</p>
+<h3>4. Порядок</h3><p>Исполнитель присылает ссылку на оплату или счёт; чек формируется платёжным сервисом или через «Мой налог». После оплаты Исполнитель зачисляет единицы на аккаунт Заказчика, остаток виден в разделе «Аккаунт». Единица списывается, когда отчёт сформирован и показан. Если отчёт не получен из-за ошибки сервиса, единица не списывается или возвращается.</p>
+<h3>5. Ограничения</h3><p>Отчёт строится по открытым источникам и данным Заказчика; выборка может быть неполной, проценты относятся к найденной выборке. Исполнитель не гарантирует рост продаж, рейтинга или позиции в выдаче и не связан с Wildberries и Ozon. Заказчик не загружает персональные данные других людей.</p>
+<h3>6. Возврат</h3><p>Неиспользованные единицы можно вернуть в течение 14 дней после оплаты по письменной заявке, тем же способом и за вычетом комиссии платёжного сервиса, если она удерживается. Использованные единицы не возвращаются, кроме случая ошибки сервиса.</p>
+<h3>7. Ответственность и претензии</h3><p>Ответственность Исполнителя ограничена стоимостью оплаченного разбора. Претензии: <a data-mail href="mailto:">e-mail</a> или Telegram @marat_ws; ответ в течение 10 рабочих дней. Споры решаются по законодательству РФ.</p>
+<h3>8. Права</h3><p>Полученный отчёт можно использовать внутри компании и показывать клиентам. Сайт, дизайн и алгоритм остаются за Исполнителем.</p></template>
+<script>
 let currentRows=[];let latest=null;let collections=[];let currentCollectionId=0;let currentCollection=null;let picked=new Set();let accessKey='';
 try{accessKey=sessionStorage.getItem('wos_key')||''}catch(e){}
 const $=id=>document.getElementById(id);
@@ -558,6 +620,59 @@ const ind=document.getElementById('ind');
 function moveInd(){const a=document.querySelector('.tab.active');if(!a||!ind)return;ind.style.opacity=1;ind.style.width=a.offsetWidth+'px';ind.style.transform='translateX('+a.offsetLeft+'px)'}
 document.addEventListener('click',e=>{if(e.target.closest('.tab'))setTimeout(moveInd,0)});
 addEventListener('resize',moveInd);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);moveInd();setTimeout(moveInd,300);
+})();
+</script>
+<script>
+(function(){
+var S={fio:'Ульмаскулов Марат Альбертович',inn:'251114225462',email:'maratandrejcenko8@icloud.com'},K='wos_cookie',d=document,m=d.getElementById('lgm'),c=d.getElementById('lgc'),b=d.getElementById('lgd');
+function fill(r){r.querySelectorAll('[data-s]').forEach(function(e){var v=S[e.getAttribute('data-s')];if(v)e.replaceWith(d.createTextNode(v))});r.querySelectorAll('[data-mail]').forEach(function(a){if(S.email){a.href='mailto:'+S.email;a.textContent=S.email}})}
+function show(){m.hidden=false;m.scrollTop=0}
+function op(k){var t=d.getElementById('t-'+k);if(!t)return;b.innerHTML='';b.appendChild(t.content.cloneNode(true));fill(b);show();try{history.replaceState(null,'','#'+k)}catch(e){}}
+function cl(){m.hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+window.wosOpen=function(html){b.innerHTML=html;show()};window.wosClose=cl;
+fill(d);
+d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-d]');if(a){e.preventDefault();op(a.getAttribute('data-d'))}
+if(e.target===m||(e.target.closest&&e.target.closest('.lgx')))cl();if(e.target.hasAttribute&&e.target.hasAttribute('data-r')){try{localStorage.removeItem(K)}catch(x){}cl();c.style.display='flex'}});
+d.addEventListener('keydown',function(e){if(e.key==='Escape')cl()});
+var v=null;try{v=localStorage.getItem(K)}catch(e){}window.wosAnalyticsAllowed=(v==='ok');if(!v)c.style.display='flex';
+c.addEventListener('click',function(e){var a=e.target.getAttribute('data-c');if(!a)return;try{localStorage.setItem(K,a)}catch(x){}c.style.display='none';window.wosAnalyticsAllowed=(a==='ok')});
+var hh=location.hash.slice(1);if(hh==='privacy'||hh==='oferta'||hh==='cookie')op(hh);
+})();
+</script>
+<script>
+(function(){
+var d=document,$=function(i){return d.getElementById(i)},on=false,user=null,email='',tm=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function api(p,m,b){var o={method:m||'GET',headers:{'X-Requested-With':'wos'}};if(b){o.headers['Content-Type']='application/json';o.body=JSON.stringify(b)}
+return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Ошибка '+r.status);return j})})}
+var ag=$('ag'),f1=$('ag1'),f2=$('ag2'),er=$('age');
+function err(t){er.textContent=t||''}
+function gate(v){ag.hidden=!v;d.body.style.overflow=v?'hidden':'';if(v){err('');setTimeout(function(){(f2.hidden?$('agm'):$('agcd')).focus()},50)}}
+var pv=/[?&]auth=1(&|$)/.test(location.search);
+function setUser(u){user=u;var b=$('acb');b.hidden=!(on||pv);b.textContent=u?'Аккаунт':'Войти'}
+function step(n){f1.hidden=n!==1;f2.hidden=n!==2;err('');if(n===2){$('agt').textContent='Мы отправили код на '+email+'. Он действует 10 минут.';$('agcd').value='';cool(60);gate(true)}else gate(true)}
+function cool(s){var b=$('agre');clearInterval(tm);b.disabled=true;(function t(){if(s<=0){b.disabled=false;b.textContent='Отправить код ещё раз';return}b.textContent='Отправить код ещё раз ('+s+' с)';s--;tm=setTimeout(t,1000)})()}
+function ask(){var b=$('agb1');b.disabled=true;err('');return api('/api/auth/request','POST',{email:email,consent:true}).then(function(){step(2)}).catch(function(e){if(/уже отправлен/.test(e.message))step(2);else err(e.message)}).then(function(){b.disabled=false})}
+f1.addEventListener('submit',function(e){e.preventDefault();email=$('agm').value.trim().toLowerCase();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(email)){err('Проверьте адрес почты.');return}
+if(!$('agk').checked){err('Отметьте согласие на обработку почты.');return}ask()});
+f2.addEventListener('submit',function(e){e.preventDefault();var c=$('agcd').value.replace(/\D/g,'');if(c.length!==6){err('Введите 6 цифр из письма.');return}
+var b=$('agb2');b.disabled=true;err('');api('/api/auth/verify','POST',{email:email,code:c}).then(function(r){setUser(r.user);gate(false);try{sessionStorage.removeItem('wos_skip')}catch(x){}if(window.toast)toast('Вы вошли как '+r.user.email)}).catch(function(x){err(x.message)}).then(function(){b.disabled=false})});
+$('agre').addEventListener('click',ask);$('agch').addEventListener('click',function(){clearTimeout(tm);step(1)});
+$('ags').addEventListener('click',function(){try{sessionStorage.setItem('wos_skip','1')}catch(x){}gate(false)});
+$('acb').addEventListener('click',function(){if(!user){try{sessionStorage.removeItem('wos_skip')}catch(x){}step(f2.hidden?1:2);return}account()});
+function account(){api('/api/me/reports').then(function(r){return api('/api/me').then(function(m){return [r,m.user]})}).then(function(a){var it=a[0].items||[],u=a[1];
+wosOpen('<h2>Аккаунт</h2><p>Почта: <b>'+esc(u.email)+'</b></p><p>Баланс: <b>'+esc(u.credits)+'</b> разборов. Пополнить можно через заявку в <a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram</a>.</p><h3>Мои разборы</h3>'+
+(it.length?it.map(function(x){return '<p><a data-rep="'+esc(x.id)+'">'+esc(x.title)+'</a> · отзывов: '+esc(x.total)+' · '+new Date(x.created_at*1000).toLocaleDateString('ru-RU')+'</p>'}).join(''):'<p>Пока пусто: новые разборы сохраняются здесь автоматически.</p>')+
+'<p style="margin-top:18px"><button class="btn secondary" data-lo type="button" style="height:44px">Выйти</button></p><p><a data-del>Удалить аккаунт и данные</a></p>')}).catch(function(e){if(window.toast)toast(e.message)})}
+function out(){setUser(null);wosClose();try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1)}
+d.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+var r=t.closest('[data-rep]');if(r){api('/api/me/reports/'+encodeURIComponent(r.getAttribute('data-rep'))).then(function(x){x.__saved=1;wosClose();render(x);var mt=$('metrics');if(mt)mt.scrollIntoView({behavior:'smooth',block:'start'})}).catch(function(x){if(window.toast)toast(x.message)});return}
+if(t.closest('[data-lo]')){api('/api/auth/logout','POST').catch(function(){}).then(out);return}
+if(t.closest('[data-del]')){if(confirm('Удалить аккаунт, сохранённые разборы и баланс без возможности восстановления?'))api('/api/me','DELETE').then(out).catch(function(x){if(window.toast)toast(x.message)})}});
+if(typeof window.render==='function'){var _r=window.render;window.render=function(x){_r.apply(this,arguments);
+if(user&&x&&!x.demo&&!x.__saved){x.__saved=1;api('/api/me/reports','POST',{report:x}).then(function(){if(window.toast)toast('Разбор сохранён в аккаунте')}).catch(function(){})}}}
+api('/api/auth/status').then(function(s){on=!!s.enabled;setUser(s.user||null);var sk=false;try{sk=!!sessionStorage.getItem('wos_skip')}catch(x){}$('agn').hidden=on;if((on||pv)&&!s.user&&!sk)step(1)}).catch(function(){if(pv){setUser(null);$('agn').hidden=false;step(1)}});
 })();
 </script>
 </body></html>
