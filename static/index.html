@@ -273,6 +273,31 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 .agp{color:var(--mut);font-size:.9rem;margin:0 0 10px}.agc{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:var(--mut);margin:14px 0 4px}.agc input{margin-top:3px;accent-color:var(--ink)}
 .ag a.btn{text-decoration:none;margin:0 0 12px}.agr{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.ag .alt{margin-top:18px}
 .lgacc{height:42px;padding:0 16px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);font:500 .86rem var(--disp);letter-spacing:.09em;text-transform:uppercase;transition:background .3s,color .3s}.lgacc:hover{background:var(--ink);color:var(--paper)}.lgacc[hidden]{display:none}
+.planwrap{margin-top:84px}.plansub{max-width:62ch;margin:18px 0 0;color:var(--mut)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.plan{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);padding:28px;box-shadow:8px 8px 0 var(--ink)}
+.plan.hot{background:var(--acc)}
+.plan .pn{font:500 .8rem var(--disp);letter-spacing:.16em;text-transform:uppercase}
+.plan .pc{font:600 clamp(2.4rem,5vw,3.4rem)/1 var(--disp);margin:6px 0 0}
+.plan .pc small{font:500 1.1rem var(--sans);margin-left:4px}
+.plan p{margin:0;color:var(--mut)}.plan.hot p{color:var(--ink)}
+.plan .btn{margin-top:auto;width:100%}.plan .btn+.btn{margin-top:0}
+.plan>.sp{flex:1}
+.planfoot{margin:30px 0 0;max-width:72ch;color:var(--mut);font-size:.9rem}
+.planfoot a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+
+.plan .badge{position:absolute;top:-14px;left:24px;background:var(--ink);color:var(--paper);font:500 .72rem var(--disp);letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border-radius:3px}
+.plan .per{font-size:.86rem}.plan ul.pf{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:7px;font-size:.92rem}.plan .pf li{position:relative;padding-left:22px}.plan .pf li:before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;background:var(--acc)}.plan.hot .pf li:before{background:var(--ink)}
+.planwrap{margin-top:84px}.planwrap .h{max-width:none}
+.pm{position:fixed;inset:0;z-index:85;background:rgba(21,23,28,.6);overflow:auto;padding:24px 14px}.pm[hidden]{display:none}
+.pmb{position:relative;max-width:620px;margin:0 auto;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:10px 10px 0 var(--ink);padding:30px}
+.pmb h2{font:600 clamp(1.7rem,4vw,2.4rem)/1 var(--disp);text-transform:uppercase;margin:0 44px 6px 0}.pmb h3{font:500 .85rem var(--disp);letter-spacing:.14em;text-transform:uppercase;margin:22px 0 8px}
+.pmo{display:grid;gap:10px}.po{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px;cursor:pointer;background:#fff;transition:background .25s}
+.po.on{background:var(--acc)}.po input{accent-color:var(--ink)}.po b{display:block;font:600 1.05rem var(--disp);letter-spacing:.04em;text-transform:uppercase}.po small{display:block;color:var(--mut);font-size:.78rem}.po.on small{color:var(--ink)}.po em{font:600 1.3rem var(--disp);font-style:normal;white-space:nowrap}
+.pmt{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;padding-top:14px;border-top:1.5px solid var(--ink);font:500 .9rem var(--disp);letter-spacing:.1em;text-transform:uppercase}.pmt b{font:600 1.8rem var(--disp)}
+.pmc{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:var(--mut);margin:14px 0 6px}.pmc input{margin-top:3px;accent-color:var(--ink)}.pmc a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;cursor:pointer}
+.pmn{font-size:.82rem;color:var(--mut);margin:10px 0 0}.pms{margin-top:14px;padding:14px;border-left:4px solid var(--green);background:var(--paper);font-size:.88rem}
+@media(max-width:860px){.plans{grid-template-columns:1fr}.planwrap{margin-top:56px}}
 </style></head><body><div class="ag" id="ag" hidden role="dialog" aria-modal="true" aria-labelledby="agh"><div class="agi">
 <div class="brand"><div class="logo">W</div><div><strong>WOS <span style="color:var(--acct)">VoC</span></strong><small>Voice of Customer · MVP</small></div></div>
 <h2 class="agh" id="agh">Войдите, чтобы <em>сохранять</em> разборы</h2>
@@ -339,6 +364,7 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 <div><i>04</i><div><h3>Товары с сигналами</h3><p>Какие позиции чаще вызывают вопросы и жалобы.</p></div></div>
 <div><i>05</i><div><h3>Примеры отзывов</h3><p>Исходные тексты покупателей, на которые можно опереться.</p></div></div>
 </div></section>
+
 </section>
 <section id="tab-conversations" class="tab-panel">
   <section class="hero"><div><div class="eyebrow">Conversation intelligence</div><h1>Переписки и комментарии<br>→ решения</h1><p>Анализ обращений помогает увидеть, что покупатели спрашивают, что им непонятно и какие темы повторяются в коммуникации с брендом.</p></div></section>
@@ -350,6 +376,10 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
   <div class="steps"><article class="step"><span>01</span><div><h2>Определяем задачу</h2><p>Выбираем категорию, товары и вопросы, на которые бренд хочет получить ответы.</p></div></article><article class="step"><span>02</span><div><h2>Подключаем источники</h2><p><b>Отзывы:</b> публичные страницы, разрешённые API или выгрузки продавца. <b>Переписки:</b> согласованный экспорт или интеграция с доступным каналом, например Telegram или CRM.</p></div></article><article class="step"><span>03</span><div><h2>Согласуем доступ и безопасность</h2><p>Бренд подтверждает право передавать данные. API-ключи и токены передаются безопасно и хранятся на сервере, не в браузере и не в публичном коде.</p></div></article><article class="step"><span>04</span><div><h2>Проводим пилот</h2><p>Проверяем качество данных, формируем первый отчёт и согласуем, какие выводы действительно полезны.</p></div></article><article class="step"><span>05</span><div><h2>Переходим к регулярной аналитике</h2><p>После успешного пилота определяем частоту обновления, автоматизацию и формат дальнейшей работы.</p></div></article></div>
   <div class="panel prose-panel"><h2>Что понадобится от бренда</h2><ul class="checklist"><li>Название бренда и список товаров или категорий.</li><li>Ссылки на публичные карточки и источники отзывов.</li><li>При необходимости — доступ к официальному API или выгрузка из кабинета продавца.</li><li>Для переписок — согласованный экспорт или разрешённый доступ к системе, где они хранятся.</li><li>Контакт ответственного за проект и описание задачи.</li></ul><p class="muted-copy">Набор данных зависит от источника. Наличие Telegram-канала не означает доступ к личным сообщениям; подключение частных обращений требует отдельного разрешённого способа доступа.</p></div>
 </section>
+<section class="planwrap" id="pricing"><div class="kick">Тарифы</div><h2 class="h">Платите за <em>разбор</em></h2>
+<p class="plansub">Один разбор — одна единица на балансе аккаунта. Выберите формат: разово, пакетом или пакетом с месячной подпиской.</p>
+<div class="plans" id="planGrid"></div>
+<p class="planfoot" id="planNote">Чек самозанятого выдаём сразу после оплаты. Оплачивая, вы принимаете <a href="#oferta" data-d="oferta">Оферту</a> и <a href="#privacy" data-d="privacy">Политику конфиденциальности</a>. Единицы зачисляем на ваш аккаунт. Нужно больше разборов или несколько площадок? <a href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9D%D1%83%D0%B6%D0%BD%D0%BE%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5%20%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80%D0%BE%D0%B2%20WOS%20VoC." target="_blank" rel="noopener">Напишите в Telegram</a>.</p></section>
 <section class="pilot" id="pilot"><div class="eyebrow">Пилот для бренда</div><h2>Обсудим ваш отчёт</h2><p>Расскажите про бренд и площадку, и мы подготовим пилотный разбор отзывов: темы жалоб, что исправить первым и что уже работает. Для старта достаточно ссылки на бренд или карточки.</p><div class="cross-cta"><a class="btn" href="https://t.me/marat_ws" target="_blank" rel="noopener">Написать в Telegram</a><a class="btn secondary" href="mailto:maratandrejcenko8@mail.ru?subject=%D0%9F%D0%B8%D0%BB%D0%BE%D1%82%20WOS%20VoC&body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%20%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7%D0%B0%20%D0%BE%D1%82%D0%B7%D1%8B%D0%B2%D0%BE%D0%B2.%0A%D0%91%D1%80%D0%B5%D0%BD%D0%B4%3A%0A%D0%9F%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D0%BA%D0%B0%20%28WB/Ozon%29%3A%0A%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A">Написать на почту</a></div></section><details class="cross" id="cross"><summary><span class="eyebrow">Обучение</span><span class="sumtitle">Хотите уметь делать такие системы сами?</span></summary><p>Поможем подобрать обучение, после которого вы и ваша команда сможете сами собирать данные, строить аналитику и автоматизировать рутину с помощью ИИ, без штата программистов.</p>
 <div class="cross-grid">
 <div class="item"><span class="kind">Курс · 2 мес</span><b>Искусственный интеллект в маркетинге</b><span>Анализ отзывов, тексты, аналитика и автоматизация рутины с помощью ИИ.</span><span class="meta">32 часа</span><div class="price">20 000 ₽<small>при единовременной оплате</small></div></div>
@@ -369,6 +399,7 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 <tr><td>Telegram ID, имя и @username профиля, дата согласия и версия политики (если вы входите через Telegram)</td><td>Вход в аккаунт, отправка кода ботом</td><td>В базе данных аккаунтов на территории РФ, пока вы не удалите аккаунт</td></tr>
 <tr><td>Сохранённые разборы и баланс единиц</td><td>Показать вам ваши отчёты и остаток</td><td>В той же базе, до удаления аккаунта</td></tr>
 <tr><td>Код входа (из письма или от Telegram-бота)</td><td>Подтвердить, что почта ваша</td><td>Хранится только в виде хэша, 10 минут</td></tr>
+<tr><td>Имя, почта и (по желанию) Telegram из формы оплаты</td><td>Выставить ссылку на оплату, зачислить единицы, выдать чек</td><td>Передаются платёжному сервису; если оплата на сайте ещё не подключена, вы сами отправляете их оператору в Telegram. У оператора — на время расчётов и в учёте, который требует закон</td></tr>
 <tr><td>Cookie входа wos_session</td><td>Оставаться в аккаунте</td><td>В вашем браузере до 30 дней или до выхода</td></tr>
 <tr><td>IP-адрес и журналы сервера</td><td>Работа и защита сайта, лимит запусков</td><td>У хостинг-провайдера; в памяти сервиса до часа</td></tr>
 <tr><td>Название бренда, период и другие данные формы</td><td>Сформировать отчёт</td><td>В памяти на время задачи (до 30 минут), затем удаляются; в аккаунте остаётся сохранённый отчёт</td></tr>
@@ -377,20 +408,20 @@ details.cross[open] summary:after{transform:rotate(45deg);background:var(--acc)}
 <tr><td>Сообщение, которое вы пишете в Telegram или на почту</td><td>Ответить вам</td><td>В Telegram и почте оператора, пока идёт общение</td></tr>
 <tr><td>Ваш IP при загрузке шрифтов Google Fonts</td><td>Показать сайт с нужным шрифтом</td><td>Получает Google (США) по правилам Google</td></tr>
 <tr><td>Выбор по cookie</td><td>Запомнить выбор</td><td>В вашем браузере</td></tr></table>
-<p>Почту или данные Telegram-профиля мы используем только для кода входа и связи по аккаунту. Рекламные и новостные письма без вашего отдельного согласия не отправляются. Другие формы сайт не содержит; если появится оплата или новая форма, политика будет обновлена до запуска.</p>
+<p>Почту или данные Telegram-профиля мы используем только для кода входа и связи по аккаунту. Рекламные и новостные письма без вашего отдельного согласия не отправляются. Форма оплаты собирает только имя, почту и по желанию Telegram, и только после вашей галочки согласия. Рекламной рассылки нет.</p>
 <p><b>Основания.</b> Ваше согласие (галочка при входе), выполнение вашего запроса, защита сайта от злоупотреблений.</p>
-<p><b>Кому передаётся.</b> Хостинг-провайдеру сайта; почтовому сервису, через который отправляются письма с кодом; Telegram, через которого бот присылает код входа; сервису искусственного интеллекта — только название бренда и тексты открытых отзывов без имён авторов и без вашей почты; Google (шрифты); Telegram, если вы пишете сами. Часть сервисов находится за пределами России. Не вводите персональные данные других людей.</p>
+<p><b>Кому передаётся.</b> Хостинг-провайдеру сайта; платёжному сервису (для приёма оплаты); почтовому сервису, через который отправляются письма с кодом; Telegram, через которого бот присылает код входа; сервису искусственного интеллекта — только название бренда и тексты открытых отзывов без имён авторов и без вашей почты; Google (шрифты); Telegram, если вы пишете сами. Часть сервисов находится за пределами России. Не вводите персональные данные других людей.</p>
 <p><b>Ваши права.</b> Вы можете в любой момент удалить аккаунт кнопкой «Удалить аккаунт и данные» в разделе «Аккаунт»: почта или данные Telegram, разборы и баланс удаляются без возможности восстановления. Вы также можете узнать, какие данные о вас есть, потребовать их исправления и отозвать согласие, написав оператору; ответ — в срок, установленный законом. Вы вправе обратиться в Роскомнадзор.</p>
 <p><b>Защита.</b> HTTPS, вход по одноразовому коду без пароля, коды и сессии хранятся в виде хэшей, ограничение числа попыток, секретные ключи не пишутся в журналы. <b>Изменения.</b> Новая редакция действует с момента публикации; при существенных изменениях мы запросим согласие заново.</p></template>
 <template id="t-cookie"><h2>Cookie</h2><p>Сайт использует только необходимое хранение в браузере: ваш выбор в баннере и, если вы вошли в аккаунт, cookie wos_session (хранится до 30 дней или до выхода; защищён от чтения скриптами). Аналитические и рекламные cookie не включены и не будут включены без вашего согласия. Отклонить аналитику можно в баннере или удалить данные в настройках браузера.</p><p><a data-r>Изменить выбор</a></p></template>
-<template id="t-oferta"><h2>Публичная оферта</h2><p>Предложение заключить договор на условиях ниже. Принять оферту можно, оплатив пакет разборов или начав пользоваться платной частью сайта. Пилот и обучение оформляются отдельным счётом или договором.</p>
+<template id="t-oferta"><h2>Публичная оферта</h2><p>Предложение заключить договор на условиях ниже. Принять оферту можно, оплатив любой из планов (один разбор, пакет 10 разборов или «Максимум») либо поставив галочку согласия в форме оплаты на сайте. Пилот и обучение оформляются отдельным счётом или договором.</p>
 <h3>1. Стороны</h3><p>Исполнитель: <mark data-s="fio">[ФИО]</mark>, самозанятый, ИНН <mark data-s="inn">[ИНН]</mark>. Заказчик — юридическое лицо, ИП или самозанятый, заказывающий разборы для предпринимательской деятельности.</p>
-<h3>2. Предмет</h3><p>Разбор — отчёт об отзывах покупателей бренда на маркетплейсах: темы, их доля в процентах, примеры цитат, рекомендации. Одна единица пакета — один разбор одного бренда; единицы действуют 12 месяцев с даты оплаты.</p>
-<h3>3. Цены</h3><table><tr><th>Пакет</th><th>Цена</th></tr><tr><td>5 разборов</td><td>5 000 ₽</td></tr><tr><td>20 разборов</td><td>16 000 ₽</td></tr><tr><td>50 разборов</td><td>35 000 ₽</td></tr><tr><td>150 разборов (агентства)</td><td>90 000 ₽</td></tr></table><p>НДС не облагается. Изменение цен не влияет на оплаченные пакеты.</p>
-<h3>4. Порядок</h3><p>Исполнитель присылает ссылку на оплату или счёт; чек формируется платёжным сервисом или через «Мой налог». После оплаты Исполнитель зачисляет единицы на аккаунт Заказчика, остаток виден в разделе «Аккаунт». Единица списывается, когда отчёт сформирован и показан. Если отчёт не получен из-за ошибки сервиса, единица не списывается или возвращается.</p>
+<h3>2. Предмет</h3><p>Разбор — отчёт об отзывах покупателей бренда на маркетплейсах: темы, их доля в процентах, примеры цитат, рекомендации. Одна единица — один разбор одного бренда; единицы действуют 12 месяцев с даты оплаты. Подписка плана «Максимум» даёт право на создание до 2 разборов в сутки (сутки считаются по московскому времени) в течение 30 дней с даты оплаты; разборы по подписке не относятся к единицам баланса и не накапливаются.</p>
+<h3>3. Цены</h3><table><tr><th>План</th><th>Что входит</th><th>Цена</th></tr><tr><td>Один разбор</td><td>1 единица</td><td>1 000 ₽</td></tr><tr><td>Пакет 10 разборов</td><td>10 единиц</td><td>8 000 ₽</td></tr><tr><td>Максимум</td><td>10 единиц и подписка на 30 дней: до 2 разборов в сутки</td><td>9 000 ₽</td></tr></table><p>Подписка в плане «Максимум» действует 30 дней с даты оплаты, не продлевается автоматически; разборы по подписке не накапливаются и не переносятся на следующие сутки. НДС не облагается. Изменение цен не влияет на оплаченные планы.</p>
+<h3>4. Порядок</h3><p>Заказчик выбирает план, указывает имя и почту в форме оплаты, соглашается с офертой и переходит к оплате. Если оплата на сайте ещё не подключена, Исполнитель присылает ссылку на оплату или счёт после сообщения Заказчика в Telegram; чек формируется платёжным сервисом или через «Мой налог». После оплаты Исполнитель зачисляет единицы на аккаунт Заказчика, остаток виден в разделе «Аккаунт». Единица списывается, когда отчёт сформирован и показан. Если отчёт не получен из-за ошибки сервиса, единица не списывается или возвращается.</p>
 <h3>5. Ограничения</h3><p>Отчёт строится по открытым источникам и данным Заказчика; выборка может быть неполной, проценты относятся к найденной выборке. Исполнитель не гарантирует рост продаж, рейтинга или позиции в выдаче и не связан с Wildberries и Ozon. Заказчик не загружает персональные данные других людей.</p>
-<h3>6. Возврат</h3><p>Неиспользованные единицы можно вернуть в течение 14 дней после оплаты по письменной заявке, тем же способом и за вычетом комиссии платёжного сервиса, если она удерживается. Использованные единицы не возвращаются, кроме случая ошибки сервиса.</p>
-<h3>7. Ответственность и претензии</h3><p>Ответственность Исполнителя ограничена стоимостью оплаченного разбора. Претензии: <a data-mail href="mailto:">e-mail</a> или Telegram @marat_ws; ответ в течение 10 рабочих дней. Споры решаются по законодательству РФ.</p>
+<h3>6. Возврат</h3><p>Неиспользованные единицы можно вернуть в течение 14 дней после оплаты по письменной заявке, тем же способом и за вычетом комиссии платёжного сервиса, если она удерживается. Если начато использование подписки из плана «Максимум», возвращается только стоимость неиспользованных единиц по цене пакета 10 разборов (800 ₽ за единицу). Использованные единицы и использованные разборы по подписке не возвращаются, кроме случая ошибки сервиса.</p>
+<h3>7. Ответственность и претензии</h3><p>Ответственность Исполнителя ограничена стоимостью оплаченного плана. Претензии: <a data-mail href="mailto:">e-mail</a> или Telegram @marat_ws; ответ в течение 10 рабочих дней. Споры решаются по законодательству РФ.</p>
 <h3>8. Права</h3><p>Полученный отчёт можно использовать внутри компании и показывать клиентам. Сайт, дизайн и алгоритм остаются за Исполнителем.</p></template>
 <script>
 let currentRows=[];let latest=null;let collections=[];let currentCollectionId=0;let currentCollection=null;let picked=new Set();let accessKey='';
@@ -644,7 +675,7 @@ var hh=location.hash.slice(1);if(hh==='privacy'||hh==='oferta'||hh==='cookie')op
 </script>
 <script>
 (function(){
-var d=document,$=function(i){return d.getElementById(i)},on=false,pv=/[?&]auth=1(&|$)/.test(location.search),user=null,email='',tm=null,via='email',nonce='',meth={};
+var d=document,$=function(i){return d.getElementById(i)},on=false,pv=/[?&]auth=1(&|$)/.test(location.search)||location.protocol==='file:',user=null,email='',tm=null,via='email',nonce='',meth={};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function api(p,m,b){var o={method:m||'GET',headers:{'X-Requested-With':'wos'}};if(b){o.headers['Content-Type']='application/json';o.body=JSON.stringify(b)}
 return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Ошибка '+r.status);return j})})}
@@ -674,17 +705,52 @@ $('agch').addEventListener('click',function(){clearTimeout(tm);step(1)});
 $('ags').addEventListener('click',function(){try{sessionStorage.setItem('wos_skip','1')}catch(x){}gate(false)});
 $('acb').addEventListener('click',function(){if(!user){try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1);return}account()});
 function account(){api('/api/me/reports').then(function(r){return api('/api/me').then(function(m){return [r,m.user]})}).then(function(a){var it=a[0].items||[],u=a[1];
-wosOpen('<h2>Аккаунт</h2><p>Вы вошли как: <b>'+esc(u.label||u.email)+'</b></p><p>Баланс: <b>'+esc(u.credits)+'</b> разборов. Пополнить можно через заявку в <a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram</a>.</p><h3>Мои разборы</h3>'+
+wosOpen('<h2>Аккаунт</h2><p>Вы вошли как: <b>'+esc(u.label||u.email)+'</b></p><p>Баланс: <b>'+esc(u.credits)+'</b> разборов. <a data-pay>Пополнить баланс</a>.</p><h3>Мои разборы</h3>'+
 (it.length?it.map(function(x){return '<p><a data-rep="'+esc(x.id)+'">'+esc(x.title)+'</a> · отзывов: '+esc(x.total)+' · '+new Date(x.created_at*1000).toLocaleDateString('ru-RU')+'</p>'}).join(''):'<p>Пока пусто: новые разборы сохраняются здесь автоматически.</p>')+
 '<p style="margin-top:18px"><button class="btn secondary" data-lo type="button" style="height:44px">Выйти</button></p><p><a data-del>Удалить аккаунт и данные</a></p>')}).catch(function(e){if(window.toast)toast(e.message)})}
 function out(){setUser(null);wosClose();try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1)}
 d.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
 var r=t.closest('[data-rep]');if(r){api('/api/me/reports/'+encodeURIComponent(r.getAttribute('data-rep'))).then(function(x){x.__saved=1;wosClose();render(x);var mt=$('metrics');if(mt)mt.scrollIntoView({behavior:'smooth',block:'start'})}).catch(function(x){if(window.toast)toast(x.message)});return}
+if(t.closest('[data-pay]')){wosClose();var tb=d.querySelector('[data-tab=voc]');if(tb)tb.click();var pr=$('pricing');if(pr)setTimeout(function(){pr.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
 if(t.closest('[data-lo]')){api('/api/auth/logout','POST').catch(function(){}).then(out);return}
 if(t.closest('[data-del]')){if(confirm('Удалить аккаунт, сохранённые разборы и баланс без возможности восстановления?'))api('/api/me','DELETE').then(out).catch(function(x){if(window.toast)toast(x.message)})}});
 if(typeof window.render==='function'){var _r=window.render;window.render=function(x){_r.apply(this,arguments);
 if(user&&x&&!x.demo&&!x.__saved){x.__saved=1;api('/api/me/reports','POST',{report:x}).then(function(){if(window.toast)toast('Разбор сохранён в аккаунте')}).catch(function(){})}}}
+window.wosUser=function(){return user};
 api('/api/auth/status').then(function(s){on=!!s.enabled;meth=s.methods||{};if(!on&&pv)meth={telegram:true,email:true};setUser(s.user||null);var sk=false;try{sk=!!sessionStorage.getItem('wos_skip')}catch(x){}$('agn').hidden=on;if((on||pv)&&!s.user&&!sk)step(1)}).catch(function(){if(pv){meth={telegram:true,email:true};setUser(null);$('agn').hidden=false;step(1)}});
+})();
+</script>
+<script>
+(function(){
+var PLANS=[
+{id:1,n:1,price:1000,title:'Один разбор',per:'1 000 ₽ за разбор',feat:['1 разбор бренда или коллекции','Единица действует 12 месяцев','Чтобы попробовать на одном бренде']},
+{id:2,n:10,price:8000,title:'Пакет 10 разборов',per:'800 ₽ за разбор',feat:['10 разборов на балансе','Единицы действуют 12 месяцев','Для регулярной работы']},
+{id:3,n:10,price:9000,title:'Максимум',per:'За +1 000 ₽ к пакету: месяц подписки',hot:true,feat:['10 разборов сразу','30 дней подписки: до 2 разборов в день','До 70 разборов за первый месяц','Неиспользованные за сутки не копятся']}];
+var PAY_LINKS={1:'',2:'',3:''};
+var TG='https://t.me/marat_ws',d=document,g=d.getElementById('planGrid');if(!g)return;
+function rub(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+'\u00a0₽'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function byId(i){return PLANS.filter(function(x){return x.id===i})[0]}
+g.innerHTML=PLANS.map(function(p){return '<div class="plan'+(p.hot?' hot':'')+'">'+(p.hot?'<span class="badge">Выгоднее всего</span>':'')+'<div class="pn">'+p.title+'</div><div class="pc">'+rub(p.price)+'</div><p class="per">'+p.per+'</p><ul class="pf">'+p.feat.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><div class="sp"></div><button class="btn'+(p.hot?'':' secondary')+'" type="button" data-plan="'+p.id+'">Оплатить</button></div>'}).join('');
+var m=d.createElement('div');m.className='pm';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','pmh');
+m.innerHTML='<div class="pmb"><button class="lgx" type="button" aria-label="Закрыть" data-pmx>×</button><h2 id="pmh">Оплата</h2><p class="pmn" style="margin:0">Три шага: пакет, контакты, согласие с офертой.</p><form id="pmf" novalidate><h3>1. Выберите пакет</h3><div class="pmo" id="pmo"></div><h3>2. Контакты</h3><div class="fields"><label for="pmn1">Имя</label><input id="pmn1" type="text" maxlength="80" autocomplete="name" placeholder="Как к вам обращаться"><label for="pme">Почта</label><input id="pme" type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="name@example.com"><label for="pmt">Telegram (по желанию)</label><input id="pmt" type="text" maxlength="64" autocomplete="off" placeholder="@username"></div><h3>3. Согласие</h3><label class="pmc"><input type="checkbox" id="pmk"><span>Я принимаю <a data-d="oferta">Публичную оферту</a> и даю согласие на обработку имени и контактов по <a data-d="privacy">Политике конфиденциальности</a>.</span></label><div class="pmt"><span>К оплате</span><b id="pmsum"></b></div><div class="error" id="pme2" role="alert"></div><button class="btn big" type="submit" id="pmgo">Перейти к оплате</button><p class="pmn">Чек самозанятого придёт после оплаты. Единицы зачислим на аккаунт с этой почтой.</p><div class="pms" id="pms" hidden></div></form></div>';
+d.body.appendChild(m);
+var sel=1,po=d.getElementById('pmo'),sum=d.getElementById('pmsum'),er=d.getElementById('pme2'),st=d.getElementById('pms'),last=null;
+function paint(){po.innerHTML=PLANS.map(function(p){return '<label class="po'+(p.id===sel?' on':'')+'"><input type="radio" name="pmp" value="'+p.id+'"'+(p.id===sel?' checked':'')+'><span><b>'+p.title+'</b><small>'+(p.id===3?'10 разборов и месяц подписки, до 2 в день':p.n+' '+(p.n===1?'разбор':'разборов'))+'</small></span><em>'+rub(p.price)+'</em></label>'}).join('');sum.textContent=rub(byId(sel).price)}
+function open(id){sel=id;paint();er.textContent='';st.hidden=true;last=d.activeElement;var u=window.wosUser&&window.wosUser();var e=d.getElementById('pme');if(u&&u.email&&!e.value)e.value=u.email;m.hidden=false;d.documentElement.style.overflow='hidden';setTimeout(function(){d.getElementById('pmn1').focus()},30)}
+function close(){m.hidden=true;d.documentElement.style.overflow='';if(last&&last.focus)last.focus()}
+g.addEventListener('click',function(e){var b=e.target.closest('[data-plan]');if(b)open(+b.getAttribute('data-plan'))});
+po.addEventListener('change',function(e){if(e.target.name==='pmp'){sel=+e.target.value;paint()}});
+m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-pmx]'))close();var a=e.target.closest('[data-d]');if(a&&m.contains(a)){e.preventDefault();var t=d.querySelector('.footer-links [data-d="'+a.getAttribute('data-d')+'"]');if(t)t.click()}});
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close()});
+d.getElementById('pmf').addEventListener('submit',function(e){e.preventDefault();var p=byId(sel),nm=d.getElementById('pmn1').value.trim(),em=d.getElementById('pme').value.trim(),tg=d.getElementById('pmt').value.trim();
+if(nm.length<2){er.textContent='Укажите имя.';return}
+if(!/^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s.]{2,}$/.test(em)){er.textContent='Проверьте почту: нужен адрес вида name@example.com.';return}
+if(!d.getElementById('pmk').checked){er.textContent='Поставьте галочку согласия с офертой и политикой.';return}
+er.textContent='';var link=PAY_LINKS[p.id];
+if(link&&/^https:\/\//.test(link)){window.open(link,'_blank','noopener');st.textContent='Страница оплаты открыта в новой вкладке. После оплаты единицы появятся на аккаунте с почтой '+em+'.'}
+else{var t='Здравствуйте! Хочу оплатить «'+p.title+'» WOS VoC за '+p.price+' ₽. Имя: '+nm+'. Почта: '+em+(tg?'. Telegram: '+tg:'')+'. Оферту принимаю.';window.open(TG+'?text='+encodeURIComponent(t),'_blank','noopener');st.textContent='Приём оплаты на сайте подключается. Мы открыли Telegram с готовой заявкой: отправьте её, и мы пришлём ссылку на оплату.'}
+st.hidden=false});
 })();
 </script>
 </body></html>
