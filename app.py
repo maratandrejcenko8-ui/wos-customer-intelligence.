@@ -1220,3 +1220,9 @@ try:
     app.include_router(accounts.router)
 except Exception as exc:  # аккаунты не должны ронять основной сайт
     print('accounts disabled:', repr(exc))
+
+try:
+    import payments
+    app.include_router(payments.router)
+except Exception as exc:  # оплата не должна ронять основной сайт
+    print('payments disabled:', repr(exc))
