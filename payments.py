@@ -68,6 +68,10 @@ def _db():
         credited INTEGER NOT NULL DEFAULT 0,     -- 1 = единицы зачислены на аккаунт
         created_at INTEGER NOT NULL, paid_at INTEGER)""")
     try:
+        conn.execute('ALTER TABLE payments ADD COLUMN account TEXT')
+    except sqlite3.OperationalError:
+        pass
+    try:
         yield conn
         conn.commit()
     except Exception:
@@ -86,7 +90,7 @@ class PayIn(BaseModel):
 
 
 @router.post('/create')
-def create(body: PayIn, x_forwarded_for: str = Header(default='')):
+def create(body: PayIn, request: Request, x_forwarded_for: str = Header(default='')):
     login, p1, _ = _cfg()
     if not login or not p1:
         # сайт покажет запасной вариант (заявка в Telegram)
@@ -112,9 +116,16 @@ def create(body: PayIn, x_forwarded_for: str = Header(default='')):
         h.append(now)
         _hits[ip] = h
     out_sum = '%.2f' % plan['price']
+    account = ''
+    try:
+        import accounts
+        u = accounts.get_user(request)
+        account = u['email'] if u else ''
+    except Exception:
+        pass
     with _db() as conn:
-        cur = conn.execute('INSERT INTO payments(plan, amount, email, name, telegram, created_at) VALUES(?,?,?,?,?,?)',
-                           (body.plan, out_sum, email, name, tg, int(now)))
+        cur = conn.execute('INSERT INTO payments(plan, amount, email, name, telegram, created_at, account) VALUES(?,?,?,?,?,?,?)',
+                           (body.plan, out_sum, email, name, tg, int(now), account))
         inv_id = cur.lastrowid
     sig = _hash(f'{login}:{out_sum}:{inv_id}:{p1}')
     params = {'MerchantLogin': login, 'OutSum': out_sum, 'InvId': inv_id,
@@ -126,14 +137,12 @@ def create(body: PayIn, x_forwarded_for: str = Header(default='')):
 
 
 def credit_order(order):
-    """Зачисляет единицы на аккаунт с почтой order['email'].
-
-    ПОДКЛЮЧИТЬ К accounts.py: здесь должен быть вызов функции вашего модуля аккаунтов,
-    которая добавляет order_units единиц и, для плана 3, включает подписку на sub_days дней.
-    Пока не подключено: платёж сохраняется как paid, credited=0, единицы нужно зачислить
-    вручную или после подключения функции (см. pending_credits()).
-    Возвращает True, если зачисление выполнено.
-    """
+    """Зачисляет единицы и подписку на аккаунт: сначала на тот, из-под которого создан платёж,
+    иначе на аккаунт с почтой плательщика. Возвращает True, если зачисление выполнено."""
+    import accounts
+    for ident in (order.get('account'), order.get('email')):
+        if ident and accounts.add_credit(ident, order['units'], order.get('sub_days', 0)):
+            return True
     return False
 
 
@@ -191,10 +200,41 @@ async def result(request: Request):
     return PlainTextResponse(f'OK{inv}')
 
 
+@router.get('/my')
+def my_payments(request: Request):
+    """Платежи текущего аккаунта (для панели «Оплата»). Заодно доначисляет оплаченные, но не зачисленные заказы."""
+    try:
+        import accounts
+        u = accounts.get_user(request)
+    except Exception:
+        u = None
+    if not u:
+        raise HTTPException(401, 'Войдите в аккаунт.')
+    me = u['email']
+    with _db() as conn:
+        rows = conn.execute('SELECT * FROM payments WHERE account=? OR (email=? AND COALESCE(account,\'\')=\'\') ORDER BY inv_id DESC LIMIT 100', (me, me)).fetchall()
+        for r in rows:
+            if r['status'] == 'paid' and not r['credited']:
+                if conn.execute('UPDATE payments SET credited=1 WHERE inv_id=? AND credited=0', (r['inv_id'],)).rowcount == 1:
+                    order = dict(r)
+                    order.update(PLANS[r['plan']])
+                    ok = False
+                    try:
+                        ok = credit_order(order)
+                    except Exception as exc:
+                        print('credit failed for invoice', r['inv_id'], repr(exc))
+                    if not ok:
+                        conn.execute('UPDATE payments SET credited=0 WHERE inv_id=?', (r['inv_id'],))
+        rows = conn.execute('SELECT * FROM payments WHERE account=? OR (email=? AND COALESCE(account,\'\')=\'\') ORDER BY inv_id DESC LIMIT 100', (me, me)).fetchall()
+    return {'items': [{'inv_id': r['inv_id'], 'title': PLANS.get(r['plan'], {}).get('title', ''), 'amount': r['amount'],
+                       'status': r['status'], 'credited': bool(r['credited']), 'created_at': r['created_at'],
+                       'paid_at': r['paid_at'], 'email': r['email']} for r in rows]}
+
+
 def _page(title, text):
     return HTMLResponse(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title></head>'
                         f'<body style="font:16px/1.6 system-ui;max-width:560px;margin:15vh auto;padding:0 20px"><h1 style="font-weight:500">{title}</h1><p>{text}</p>'
-                        f'<p><a href="/#panel-balance">Вернуться в панель</a></p></body></html>')
+                        f'<p><a href="/static/wostech.html#pay">Вернуться в панель</a></p></body></html>')
 
 
 @router.get('/success')

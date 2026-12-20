@@ -54,6 +54,10 @@ def db():
                 conn.execute('ALTER TABLE users ADD COLUMN label TEXT')
             except sqlite3.OperationalError:
                 pass
+            try:
+                conn.execute('ALTER TABLE users ADD COLUMN sub_until INTEGER')
+            except sqlite3.OperationalError:
+                pass
             conn.commit()
             _ready = True
         yield conn
@@ -219,9 +223,25 @@ def get_user(request):
     if not token or len(token) > 100:
         return None
     with db() as conn:
-        row = conn.execute('SELECT u.id,u.email,u.credits,u.label FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?',
+        row = conn.execute('SELECT u.id,u.email,u.credits,u.label,u.sub_until FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?',
                            (hashlib.sha256(token.encode()).hexdigest(), _now())).fetchone()
     return dict(row) if row else None
+
+
+def add_credit(ident, units, sub_days=0):
+    """Зачисляет единицы (и при sub_days > 0 продлевает подписку) аккаунту с ident. True, если аккаунт найден."""
+    ident = str(ident or '').strip().lower()
+    if not ident:
+        return False
+    with db() as conn:
+        row = conn.execute('SELECT id, sub_until FROM users WHERE email=?', (ident,)).fetchone()
+        if not row:
+            return False
+        sub = row['sub_until']
+        if sub_days:
+            sub = max(_now(), sub or 0) + int(sub_days) * 86400
+        conn.execute('UPDATE users SET credits=credits+?, sub_until=? WHERE id=?', (int(units), sub, row['id']))
+    return True
 
 
 def _need_user(request):
@@ -232,7 +252,7 @@ def _need_user(request):
 
 
 def _public(u):
-    return {'email': u['email'], 'label': u.get('label') or u['email'], 'credits': u['credits']}
+    return {'email': u['email'], 'label': u.get('label') or u['email'], 'credits': u['credits'], 'sub_until': u.get('sub_until')}
 
 
 def _start_session(conn, request, response, ident, label, consent_at):
