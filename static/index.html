@@ -1,777 +1,156 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>WOS Customer Intelligence</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><script>document.documentElement.classList.add("js")</script><style>
-:root{--bg:#fff;--g:#0f3d2e;--tx:#14291f;--mu:#5b6b63;--ft:#c4cbc6;--cr:#f4f2ea;--ln:rgba(20,41,31,.24);--ln2:rgba(20,41,31,.12);--ok:#1f7a52;--bad:#b3392b;--warn:#8f5d00;--acct:#0f3d2e;
---serif:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
---pad:clamp(20px,6vw,96px);--out:cubic-bezier(.22,1,.36,1)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
-h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0}
-.mono,.eyebrow,.kick,.tag,.fields label,.sourcebox label,.subhead{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
-:focus-visible{outline:2px solid var(--g);outline-offset:3px}
-/* шапка */
-.top{position:fixed;inset:0 0 auto;z-index:60;transition:background .3s}
-.top.sc{background:rgba(238,241,238,.97);}
-.prog{position:absolute;left:0;right:0;top:0;height:2px;background:var(--g);transform-origin:0 50%;transform:scaleX(0)}
-.hbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px var(--pad);transition:padding .4s}.top.sc .hbar{padding-top:14px;padding-bottom:14px}
-.brand{display:inline-flex;align-items:flex-start;border-top:1px solid var(--g);padding-top:3px;font:400 28px/1 var(--serif);letter-spacing:-.02em;text-decoration:none;color:var(--g);min-width:44px}
-.brand .bf{display:inline}.brand .bm{display:none}.top.mini .brand .bf{display:none}.top.mini .brand .bm{display:inline}
-.tabs{display:flex;gap:26px;margin-left:auto}
-.tab{background:none;border:0;border-top:1px solid var(--ln);padding:8px 0 0;font:500 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);transition:color .3s,border-color .3s}
-.tab:hover,.tab.active{color:var(--g);border-top-color:var(--g)}.tab.active{border-top-width:2px;margin-top:-1px}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>WOSTECH — WOS VoC и WOS Fit</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+:root{--bg:#fff;--g:#0f3d2e;--tx:#14291f;--mu:#5b6b63;--cr:#f4f2ea;--ln:rgba(20,41,31,.24);--ln2:rgba(20,41,31,.12);--serif:"Source Serif 4",Georgia,serif;--sans:"Inter",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--pad:clamp(20px,6vw,96px);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}body{margin:0;color:var(--tx);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0}
+.eyebrow,.kick,.tag{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.top{position:fixed;inset:0 0 auto;z-index:60;transition:background .3s}.top.sc{background:rgba(238,241,238,.97)}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px var(--pad)}
+.brand{border-top:1px solid var(--g);padding-top:3px;font:400 28px/1 var(--serif);text-decoration:none;color:var(--g)}
 .top-right{display:flex;align-items:center;gap:12px}
-.status{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);display:inline-flex;align-items:center;gap:7px}
-.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warn)}.status.ok:before{background:var(--ok)}.status[hidden]{display:none}
-.top-cta,.btn,.lgacc{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px;border-radius:3px;border:1px solid var(--g);background:var(--g);color:#fff;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
-.top-cta{height:44px}.top-cta:hover,.btn:hover{background:#0a2c21;border-color:#0a2c21}
-.btn.secondary,.lgacc{background:transparent;color:var(--g);border-color:var(--ln)}.btn.secondary:hover,.lgacc:hover{border-color:var(--g);background:transparent}
-.lgacc[hidden]{display:none}.lgacc{height:44px}
-.btn.big{height:54px;min-width:230px}.btn:disabled{opacity:.45;cursor:not-allowed}
-.linkbtn{background:none;border:0;padding:0;color:var(--g);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
-@media(max-width:1020px){.tabs{gap:16px}.status{display:none}.top-cta{display:none}.brand{font-size:24px}}
-@media(max-width:700px){.hbar{flex-wrap:wrap;gap:10px 16px;padding:14px var(--pad)}.tabs{width:100%;margin:0;order:3;justify-content:space-between;gap:8px}.tab{font-size:11px}}
-/* панели */
-.tab-panel{display:none}.tab-panel.active{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:3px;border:1px solid var(--g);background:var(--g);color:#fff;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:background .25s}
+.btn:hover{background:#0a2c21}.btn.secondary{background:transparent;color:var(--g);border-color:var(--ln)}.btn.secondary:hover{border-color:var(--g)}
+.bgb{width:48px;height:44px;border:1px solid var(--g);border-radius:3px;background:transparent;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+.bgb span{display:block;width:20px;height:1.5px;background:var(--g)}
+@media(max-width:760px){.top-cta{display:none}}
 .hero{position:relative;margin:92px 20px 0;border-radius:14px;overflow:hidden;min-height:max(560px,calc(100vh - 112px));display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:#0f3d2e}
-.hero.sm{min-height:max(460px,64vh)}
+.hero.sm{min-height:max(460px,64vh);margin-top:20px}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,28,20,.62),rgba(6,28,20,.18) 70%),linear-gradient(0deg,rgba(6,28,20,.5),transparent 55%)}
 .hero>div{position:relative;z-index:2;padding:0 clamp(24px,7vw,112px) clamp(28px,5vh,56px)}
-.hero h1{font-size:clamp(38px,5.6vw,88px);line-height:1.04;max-width:15ch;margin-bottom:clamp(28px,5vh,56px)}.hero h1 em{font-style:normal}
+.hero h1{font-size:clamp(34px,5.6vw,88px);line-height:1.04;max-width:15ch;margin-bottom:clamp(28px,5vh,56px)}.hero h1 em{font-style:normal}
 .hero .hr{height:1px;background:rgba(255,255,255,.6);margin-bottom:28px}
 .hero .row{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap}
-.hero .row p{margin:0;max-width:44ch;font:500 clamp(17px,1.5vw,21px)/1.45 var(--sans)}
+.hero .row p{margin:0;max-width:44ch;font:500 clamp(16px,1.5vw,21px)/1.45 var(--sans)}
 .hero .acts{display:flex;gap:10px;flex-wrap:wrap}
-.hero .btn{background:#fff;color:var(--g);border-color:#fff}.hero .btn:hover{background:#e9efe9}
-.hero .btn.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}.hero .btn.secondary:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.hero .btn{background:#fff;color:var(--g);border-color:#fff}.hero .btn.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
 .hero .eyebrow{color:rgba(255,255,255,.85);margin-bottom:18px;display:block}
-.backed{display:grid;grid-template-columns:minmax(120px,1fr) repeat(4,minmax(0,1.6fr));gap:20px;align-items:center;padding:clamp(48px,8vh,84px) var(--pad);border-bottom:0}
+.backed{display:grid;grid-template-columns:minmax(120px,1fr) repeat(4,minmax(0,1.6fr));gap:20px;align-items:center;padding:clamp(40px,8vh,84px) var(--pad)}
 .backed span:first-child{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
-.backed b{font:400 clamp(24px,3.2vw,44px)/1 var(--serif);letter-spacing:-.02em;color:var(--g)}
+.backed b{font:400 clamp(20px,2.6vw,38px)/1.1 var(--serif);color:var(--g)}
 @media(max-width:760px){.backed{grid-template-columns:1fr 1fr}.backed span:first-child{grid-column:1/-1}}
-.rtxs{padding:clamp(40px,10vh,120px) var(--pad) clamp(60px,12vh,140px)}
-.rtx{font:400 clamp(24px,2.5vw,34px)/1.28 var(--serif);letter-spacing:-.01em;max-width:21em;margin:0 0 1.2em}
-.rtx .rw{color:var(--ft)}
+.rtxs{padding:clamp(40px,10vh,120px) var(--pad)}.rtx{font:400 clamp(22px,2.5vw,34px)/1.28 var(--serif);max-width:21em;margin:0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}.chips span{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--ln);border-radius:3px;padding:9px 12px;color:var(--g)}
-.rtxs .eyebrow{display:block;color:var(--mu);margin-bottom:22px}
-/* история с коробкой */
-.story{position:relative;height:calc(100vh*(var(--n)*.85 + 2.6))}
-.pin{position:sticky;top:0;height:100vh;overflow:hidden}
-.box{position:absolute;left:6vw;top:17.5vh;width:58vw;height:75.5vh;border-radius:14px;background:var(--cr);overflow:hidden;will-change:left,top,width,height,opacity}
-.fig{position:absolute;inset:0}.fsvg{position:absolute;inset:0;width:100%;height:100%}
-.fsvg .tri{transform-box:view-box;transform-origin:450px 340px;transition:transform .9s var(--out)}
-.fig:not([data-s="1"]) .tri{transform:scale(.58)}
-.fsvg .ann{transition:opacity .6s}.fig:not([data-s="1"]) .ann{opacity:0}
-.fsvg text{font:500 11px var(--mono);letter-spacing:.06em;fill:#6a756f}
-.xy{position:absolute;right:16px;bottom:56px;font:500 10px/1.5 var(--mono);color:#56655d;letter-spacing:.06em;text-align:left;transition:opacity .5s}.fig:not([data-s="1"]) .xy{opacity:0}
-.cds{position:absolute;inset:0;pointer-events:none}
-.cd{position:absolute;transform:translate(-50%,-50%);width:min(30%,240px);border:1px solid var(--ln2);border-radius:3px;background:rgba(255,255,255,.28);color:#5f6e66;opacity:0;transition:opacity .6s,background .5s,color .5s,transform .7s var(--out)}
-.cd div{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;font:400 clamp(13px,1.1vw,15px)/1.25 var(--sans)}
-.cd div span:last-child{font:500 10px var(--mono);letter-spacing:.06em;background:rgba(20,41,31,.06);padding:2px 5px;border-radius:2px}
-.fig[data-s="2"] .cd,.fig[data-s="3"] .cd,.fig[data-s="4"] .cd{opacity:1}
-.fig[data-s="2"] .cd.c1,.fig[data-s="3"] .cd.c2,.fig[data-s="4"] .cd.c3{background:#fff;color:var(--g);border-bottom:2px solid var(--g)}
-.cd.c1{left:50%;top:15%}.cd.c2{left:24%;top:78%}.cd.c3{left:76%;top:78%}
-.cov{position:absolute;left:8%;right:8%;top:9%;bottom:9%;background:#fff;border-radius:6px;padding:clamp(14px,2vw,26px);opacity:0;transform:translateY(24px);transition:opacity .6s,transform .8s var(--out);overflow:hidden;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,16px)}
-.fig[data-s="5"] .cov{opacity:1;transform:none}.fig[data-s="5"] .tri,.fig[data-s="5"] .xy{opacity:0}
-.covh{display:grid;grid-template-columns:auto 1fr auto;border:1px solid var(--ln2);border-radius:3px}.covh i{display:grid;place-items:center;padding:10px 16px;font:400 24px var(--serif);font-style:normal;border-right:1px solid var(--ln2)}.covh h3{font-size:clamp(20px,2.4vw,32px);padding:12px 16px;text-align:center}.covh svg{width:40px;margin:8px 14px}
-.lab{background:#eceeec;padding:8px 10px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#4d5c54;border-radius:2px}
-.cg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cg div{border:1px solid var(--ln2);border-top:2px solid var(--ln);border-radius:3px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;font-size:clamp(13px,1.15vw,16px)}.cg div span:last-child{font:500 10px var(--mono);color:var(--mu)}
-.covf{font:400 11px/1.4 var(--mono);color:var(--mu);margin-top:auto}
+.story{position:relative;height:calc(100vh*(var(--n)*.6 + 1.4))}.pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.box{position:absolute;left:6vw;top:17.5vh;width:58vw;height:75.5vh;border-radius:14px;background:var(--cr);overflow:hidden}.fig{position:absolute;inset:0}
 .pn1{position:absolute;inset:0;padding:clamp(22px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:16px;opacity:0;transition:opacity .6s}.pn1.on{opacity:1}
-.pn1 .num{font:400 clamp(64px,10vw,150px)/.9 var(--serif);letter-spacing:-.04em;color:var(--g)}.pn1 h3{font-size:clamp(26px,3.2vw,46px);line-height:1.1;max-width:18ch}.pn1 p{max-width:46ch;color:#33463d;font-size:clamp(15px,1.3vw,18px);margin:0}.pn1 .chips{margin:0}
-.pn1 a.case{align-self:flex-start;display:inline-flex;gap:8px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--g);border-top:1px solid var(--g);padding-top:8px;text-decoration:none}
-.pn1 ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:52ch}.pn1 li{border-top:1px solid var(--ln);padding-top:8px;font-size:clamp(14px,1.2vw,17px)}
-.side{position:absolute;left:68%;right:6vw;top:17.5vh;bottom:8vh;display:flex;flex-direction:column;opacity:0;pointer-events:none}
-.side h2{font-size:clamp(22px,2.2vw,32px);line-height:1.2;margin-bottom:auto;padding-top:12vh}
-.sl{list-style:none;margin:0;padding:0;border-top:1px dotted var(--ln)}
-.sl li{border-bottom:1px dotted var(--ln);transition:color .5s;color:#66756d}
+.pn1 .num{font:400 clamp(64px,10vw,150px)/.9 var(--serif);color:var(--g)}.pn1 h3{font-size:clamp(24px,3.2vw,46px);line-height:1.1;max-width:18ch}.pn1 p{max-width:46ch;color:#33463d;font-size:clamp(15px,1.3vw,18px);margin:0}
+.side{position:absolute;left:68%;right:6vw;top:17.5vh;bottom:8vh;display:flex;flex-direction:column}
+.side h2{font-size:clamp(22px,2.2vw,32px);line-height:1.2;margin-bottom:auto;padding-top:12vh}.side h2 em{font-style:normal;color:var(--mu)}
+.sl{list-style:none;margin:0;padding:0;border-top:1px dotted var(--ln)}.sl li{border-bottom:1px dotted var(--ln);transition:color .5s;color:#66756d}
 .sl li.on{color:var(--g);border-bottom:1px solid var(--g);border-top:1px solid var(--g);margin-top:-1px}
-.sl .t{display:flex;gap:14px;align-items:baseline;padding:12px 0;font:400 clamp(18px,1.9vw,26px)/1.2 var(--serif)}.sl .t i{font:500 12px var(--mono);font-style:normal}
+.sl .t{display:flex;gap:14px;align-items:baseline;padding:12px 0;font:400 clamp(17px,1.9vw,26px)/1.2 var(--serif)}.sl .t i{font:500 12px var(--mono);font-style:normal}
 .sl .d{max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--out),opacity .5s;font-size:clamp(14px,1.15vw,17px);line-height:1.45;color:var(--tx);padding-left:34px}.sl li.on .d{max-height:240px;opacity:1;padding-bottom:16px}
-@media(max-width:900px){.box{left:16px;top:84px;width:calc(100vw - 32px);height:46vh}.side{left:16px;right:16px;top:calc(84px + 46vh + 12px);bottom:12px}.side h2{display:none}.sl .t{padding:8px 0;font-size:18px}.cd{width:46%}.cd.c2{left:26%}.cd.c3{left:74%}.cov{left:4%;right:4%;top:5%;bottom:5%;padding:12px}.covf,.cg div span:last-child{display:none}.pn1{padding:20px}.pn1 .num{font-size:56px}.pn1 h3{font-size:22px}.pn1 p,.pn1 li{font-size:13px}}
-/* CTA-карточки */
+@media(max-width:900px){.box{left:16px;top:84px;width:calc(100vw - 32px);height:46vh}.side{left:16px;right:16px;top:calc(84px + 46vh + 12px);bottom:12px}.side h2{display:none}.pn1{padding:20px;gap:10px}.pn1 .num{font-size:48px}.pn1 h3{font-size:22px}.pn1 p{font-size:13px}.sl .t{padding:8px 0;font-size:16px}.sl .d{font-size:12.5px;padding-left:30px}}
 .ctas{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding:0 20px 20px;margin-top:20px}
-.ctac{position:relative;border:1px solid var(--ln);border-radius:14px;padding:clamp(24px,3.4vw,44px);min-height:240px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
-.ctac h3{font-size:clamp(26px,3vw,42px);line-height:1.1;max-width:14ch}.ctac p{margin:0;color:var(--mu);max-width:36ch}
-.ctac.dk{background:var(--g);color:#fff;border-color:var(--g);text-decoration:none;justify-content:space-between}.ctac.dk p{color:rgba(255,255,255,.8)}.ctac.dk .go{font:400 22px var(--serif)}
-.ctac svg{position:absolute;right:6%;bottom:-6%;width:34%;opacity:.8}
-.ctac .btn{align-self:flex-start;margin-top:auto}
-@media(max-width:820px){.ctas{grid-template-columns:1fr}.ctac svg{width:40%}}
-/* рабочая зона */
-.tool{max-width:1240px;margin:0 auto;padding:clamp(70px,10vh,130px) var(--pad) 40px}
-.tool>.eyebrow,.tool>.kick{display:block;color:var(--mu);margin-bottom:18px}
-.panel{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:clamp(20px,3vw,36px);margin-bottom:16px}
-.panelhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.panel h2,.livepanel h2{font-size:clamp(24px,2.8vw,38px);line-height:1.12}
-.tag{color:var(--mu);border:1px solid var(--ln2);border-radius:3px;padding:6px 9px}
-.how{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
-.how li{counter-increment:s;border-top:1px solid var(--ln);padding-top:12px;color:#66756d;transition:color .3s,border-color .3s}
-.how li:before{content:"0" counter(s);font:500 12px var(--mono);display:block;margin-bottom:6px}
-.how b{display:block;font:400 18px/1.2 var(--serif);color:inherit}.how span{display:block;font-size:13px;line-height:1.4;margin-top:4px}
-.how li.cur,.how li.done{color:var(--tx);border-top-color:var(--g)}
-@media(max-width:820px){.how{grid-template-columns:1fr 1fr}}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ln);border-radius:3px;overflow:hidden;margin-bottom:18px}
-.segbtn{height:46px;background:transparent;border:0;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);transition:background .25s,color .25s;padding:0 6px}
-.segbtn+.segbtn{border-left:1px solid var(--ln)}.segbtn.on{background:var(--g);color:#fff}
-.openhint,.notice,.pms{margin:0 0 18px;padding:14px 16px;background:var(--cr);border-left:2px solid var(--g);font-size:14px;color:#33463d;border-radius:0 3px 3px 0}.openhint b{color:var(--g)}
-.fields{display:grid;gap:7px;margin-bottom:16px}.fields[hidden],.keyhint[hidden]{display:none}.fields.two{grid-template-columns:1fr 1fr;gap:14px}.fields label{color:var(--mu)}
-input[type=text],input[type=password],input[type=email],input[type=date],input[type=search],select{width:100%;height:48px;padding:0 14px;border:1px solid var(--ln);border-radius:3px;background:#fff;color:var(--tx);font:400 15px var(--sans)}
-input::placeholder{color:#8a978f}input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(15,61,46,.12)}
-.keyhint,.howto{font-size:14px;color:#33463d}.howto summary{cursor:pointer;color:var(--g);font-weight:500;margin-bottom:8px}.howto .muted,.hint{color:var(--mu)}
-.alt,.privacy,.muted-copy,.microcopy{font-size:13px;color:var(--mu);margin:14px 0 0}.alt a,.privacy a{color:var(--g)}
-.progress{margin-top:16px;padding:16px;border:1px solid var(--ln);border-radius:3px;background:var(--cr);font-size:14px}.progress[hidden]{display:none}
-.bar2{height:3px;background:var(--ln2);margin-top:12px;overflow:hidden}.bar2 i{display:block;height:100%;width:40%;background:var(--g);animation:slide 1.3s ease-in-out infinite}
-@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-.error{color:var(--bad);font-size:14px;margin:10px 0}.error:empty{display:none}
-details.panel>summary,details.cross>summary{cursor:pointer;list-style:none;font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--g);display:flex;justify-content:space-between;gap:16px;align-items:center}
-details.panel>summary::-webkit-details-marker,details.cross>summary::-webkit-details-marker{display:none}
-details.panel>summary:after,details.cross>summary:after{content:"+";font:400 24px var(--serif);text-transform:none}details[open]>summary:after{content:"−"}
-details.panel[open]>summary{margin-bottom:18px}details.adv .panel{border-radius:8px;box-shadow:none}
-.controls{display:grid;grid-template-columns:1.15fr 1fr auto;gap:12px;padding:14px;border:1px solid var(--ln);border-radius:8px;margin-bottom:16px;align-items:end}
-.sourcebox label{display:block;color:var(--mu);margin-bottom:6px}.sourcebox .dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rowline{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}.rowline select,.rowline input[type=text]{flex:1 1 200px;width:auto}
-.subhead{color:var(--mu);margin:20px 0 8px}
-.drop{border:1px dashed var(--ln);border-radius:8px;padding:16px 18px;display:flex;align-items:center;gap:14px}.drop strong{display:block;font-size:15px}.drop small{color:var(--mu);font-size:12px}.drop input{max-width:200px;font-size:12px}
-.pick{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln2);font-size:14px;align-items:flex-start}.pick:last-child{border:0}.pick small{display:block;color:var(--mu)}.pick.in small{color:var(--ok)}.pick input{margin-top:4px;accent-color:var(--g)}
-.state-off{color:var(--warn)}.state-on{color:var(--ok)}.warn{color:var(--warn)}.empty{color:var(--mu);font-size:14px}.nowrap{white-space:nowrap}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:28px 0;border-top:1px solid var(--g);border-bottom:1px solid var(--ln)}
-.metric{padding:22px 18px 22px 0}.metric+.metric{padding-left:18px;border-left:1px solid var(--ln2)}
-.metric .label{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}.metric .num{font:400 clamp(36px,4.4vw,60px)/1.05 var(--serif);letter-spacing:-.03em;margin:8px 0 4px}.metric .sub{font-size:13px;color:var(--mu)}
-.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.layout>div{min-width:0}
-.review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.review-card{border:1px solid var(--ln2);border-radius:8px;padding:14px;background:#fff}.review-card-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mu)}.review-rating{color:var(--g);font-weight:600}.review-product{font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}.review-text{margin:8px 0 0;font-size:14px;line-height:1.5}
-.theme{margin-bottom:16px}.themehead{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:6px}.themehead span:last-child{font:500 13px var(--mono);color:var(--mu)}
-.bar{height:6px;background:var(--ln2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);transform-origin:0 50%;animation:grow 1.2s var(--out) both}@keyframes grow{from{transform:scaleX(0)}}
-.sentrow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;margin:12px 0;font-size:14px}.sentrow span:first-child{color:var(--mu)}.sentrow .bar i{background:var(--ok)}.sentrow.negative .bar i{background:var(--bad)}.sentrow.mixed .bar i{background:var(--warn)}
-.insight{padding:12px 0;border-bottom:1px solid var(--ln2)}.insight:last-child{border:0}.insight strong{display:block;font-family:var(--serif);font-weight:400;font-size:18px}.insight p{margin:4px 0 0;font-size:14px;color:#33463d}
-.priority{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--bad);margin-right:8px}.priority.mid{color:var(--warn)}
-.productrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln2);font-size:14px}.productrow:last-child{border:0}.productrow small{display:block;color:var(--mu)}.count{font:500 12px var(--mono);color:var(--g)}
-.quote{border-left:2px solid var(--g);padding:4px 0 4px 14px;margin:10px 0}.quote p{margin:0;font:400 17px/1.4 var(--serif)}.quote small{color:var(--mu)}
-.ai-summary{font:400 18px/1.5 var(--serif);color:var(--tx);margin-bottom:12px}.demo-label{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}
-.nextstep{background:var(--g);color:#fff;border-color:var(--g)}.nextstep h2{color:#fff}.nextstep p{color:rgba(255,255,255,.85)}.nextstep[hidden]{display:none}.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.nextstep .btn{background:#fff;color:var(--g);border-color:#fff}.nextstep .btn.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
-/* тарифы */
-.planwrap{max-width:1240px;margin:0 auto;padding:clamp(70px,10vh,120px) var(--pad) 20px}
-.planwrap .kick{color:var(--mu);display:block;margin-bottom:16px}h2.h{font-size:clamp(32px,4.4vw,64px);line-height:1.06}h2.h em{font-style:normal;color:var(--mu)}
-.plansub{max-width:62ch;color:var(--mu);margin:18px 0 0}
+.ctac{position:relative;border:1px solid var(--ln);border-radius:14px;padding:clamp(24px,3.4vw,44px);min-height:240px;display:flex;flex-direction:column;gap:14px}
+.ctac h3{font-size:clamp(26px,3vw,42px);line-height:1.1;max-width:14ch}.ctac p{margin:0;color:var(--mu);max-width:36ch}.ctac .btn{align-self:flex-start;margin-top:auto}
+.ctac.dk{background:linear-gradient(rgba(8,30,22,.58),rgba(8,30,22,.74)),url("https://cdn.gallerix.asia/sr/_UNK/2776464080/3424321695.jpg") center/cover,#0f3d2e;color:#fff;border-color:var(--g);text-decoration:none;justify-content:space-between}.ctac.dk .go{font:400 22px var(--serif)}
+@media(max-width:820px){.ctas{grid-template-columns:1fr}}
+.planwrap{max-width:1240px;margin:0 auto;padding:clamp(60px,10vh,120px) var(--pad) 20px}.planwrap .kick{color:var(--mu);display:block;margin-bottom:16px}
+h2.h{font-size:clamp(30px,4.4vw,64px);line-height:1.06}h2.h em{font-style:normal;color:var(--mu)}.plansub{max-width:62ch;color:var(--mu);margin:18px 0 0}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
 .plan{position:relative;display:flex;flex-direction:column;gap:10px;border:1px solid var(--ln);border-radius:14px;padding:28px;background:#fff}
-.plan.hot{background:var(--g);color:#fff;border-color:var(--g)}.plan.hot p{color:rgba(255,255,255,.82)}.plan.hot .btn{background:#fff;color:var(--g);border-color:#fff}
-.plan .pn{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}.plan .pc{font:400 clamp(40px,5vw,60px)/1 var(--serif);letter-spacing:-.03em;margin:6px 0 0}.plan .pc small{font:400 16px var(--sans);margin-left:4px}
-.plan p{margin:0;color:var(--mu)}.plan .per{font-size:14px}.plan .sp{flex:1}.plan .btn{margin-top:auto;width:100%}.plan .btn+.btn{margin-top:0}
+.plan.hot{background:linear-gradient(rgba(8,30,22,.58),rgba(8,30,22,.74)),url("https://cdn.gallerix.asia/sr/_UNK/2776464080/3424321695.jpg") center/cover,#0f3d2e;color:#fff;border-color:var(--g)}.plan.hot p{color:rgba(255,255,255,.82)}.plan.hot .btn{background:#fff;color:var(--g);border-color:#fff}
+.plan .pn{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}.plan .pc{font:400 clamp(36px,5vw,56px)/1 var(--serif);letter-spacing:-.03em;margin:6px 0 0}.plan .pc small{font:400 16px var(--sans);margin-left:6px}
+.plan p{margin:0;color:var(--mu)}.plan .per{font-size:14px}.plan .sp{flex:1}.plan .btn{margin-top:auto;width:100%}
 .plan ul.pf{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:8px;font-size:14px}.plan .pf li{position:relative;padding-left:20px}.plan .pf li:before{content:"";position:absolute;left:0;top:.65em;width:10px;height:1px;background:currentColor}
 .plan .badge{position:absolute;top:-11px;left:22px;background:#fff;color:var(--g);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--g);border-radius:3px}
-.planfoot{margin:26px 0 0;max-width:72ch;color:var(--mu);font-size:13px}.planfoot a{color:var(--g)}
-@media(max-width:900px){.plans{grid-template-columns:1fr}}
-.pm{position:fixed;inset:0;z-index:85;background:rgba(15,40,30,.5);overflow:auto;padding:24px 14px}.pm[hidden]{display:none}
-.pmb{position:relative;max-width:620px;margin:0 auto;background:#fff;border-radius:14px;padding:32px}.pmb h2{font-size:clamp(26px,3.4vw,38px);margin:0 44px 6px 0}.pmb h3{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:22px 0 8px;color:var(--mu)}
-.pmo{display:grid;gap:10px}.po{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:14px 16px;cursor:pointer;background:#fff}.po.on{border-color:var(--g);background:var(--cr)}.po input{accent-color:var(--g)}
-.po b{display:block;font:400 18px var(--serif)}.po small{display:block;color:var(--mu);font-size:12px}.po em{font:400 22px var(--serif);font-style:normal;white-space:nowrap}
-.pmt{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--g);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}.pmt b{font:400 30px var(--serif);text-transform:none}
-.pmc,.agc{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mu);margin:14px 0 6px}.pmc input,.agc input{margin-top:3px;accent-color:var(--g)}.pmc a,.agc a{color:var(--g);cursor:pointer;text-decoration:underline}.pmn{font-size:13px;color:var(--mu);margin:10px 0 0}
-/* пилот */
-.pilot{margin:60px 20px 20px;border-radius:14px;background:var(--g);color:#fff;padding:clamp(36px,6vw,88px) var(--pad);position:relative;overflow:hidden}
-.pilot .eyebrow{color:rgba(255,255,255,.75);display:block;margin-bottom:18px}.pilot h2{font-size:clamp(36px,5.4vw,80px);line-height:1.04;max-width:12ch}.pilot p{max-width:52ch;color:rgba(255,255,255,.85);margin:20px 0 0;font-size:18px}
-.cross-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
-.pilot .btn{background:#fff;color:var(--g);border-color:#fff}.pilot .btn.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
-.cross{margin:0 20px 20px;border:1px solid var(--ln);border-radius:14px;padding:clamp(20px,3vw,34px)}
-.cross .eyebrow{color:var(--mu)}.sumtitle{display:block;font:400 clamp(22px,2.6vw,34px)/1.15 var(--serif);text-transform:none;letter-spacing:-.01em;color:var(--tx);margin-top:6px}details.cross>summary{align-items:flex-start}
-.cross>p{color:var(--mu);max-width:64ch}.cross-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
-.cross .item{border:1px solid var(--ln2);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px}.cross .item .kind,.cross .item .meta{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}.cross .item b{font:400 20px/1.2 var(--serif)}.cross .item .price{margin-top:auto;font:400 26px var(--serif)}.cross .item .price small{display:block;font:400 12px var(--sans);color:var(--mu)}
-@media(max-width:1000px){.cross-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cross-grid{grid-template-columns:1fr}}
-/* подвал-фреска */
-.foot{position:relative;margin:20px;border-radius:14px;overflow:hidden;min-height:min(86vh,720px);color:#fff;background:#2f4a3c;display:flex;flex-direction:column}
-.foot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.foot:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,32,24,.55),rgba(10,32,24,.4) 50%,rgba(10,32,24,.7));z-index:1}
-.foot>*:not(img){position:relative;z-index:2}
-.ft{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(24px,4vw,44px) clamp(24px,4vw,44px) 0}
-.ft h2{font-size:clamp(32px,4.2vw,56px);line-height:1.08;max-width:12ch}.ft p{margin:14px 0 0;color:rgba(255,255,255,.85);max-width:30ch}
-.fl{display:flex;gap:18px;flex-wrap:wrap;align-content:flex-start;max-width:520px;justify-content:flex-end}.fl a{font:500 16px var(--sans);text-decoration:none;color:#fff}.fl a:hover{text-decoration:underline}
+.planfoot{margin:26px 0 0;color:var(--mu);font-size:13px}.planfoot a{color:var(--g)}
+@media(max-width:900px){.plans,.plans[style]{grid-template-columns:1fr!important}}
+.foot{position:relative;margin:20px;border-radius:14px;overflow:hidden;min-height:min(86vh,720px);color:#fff;background:linear-gradient(rgba(10,32,24,.55),rgba(10,32,24,.7)),url("https://crosti.ru/patterns/00/21/20/8b_preview_4b521dc2.jpg") center/cover,#2f4a3c;display:flex;flex-direction:column}
+.ft{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(24px,4vw,44px) clamp(24px,4vw,44px) 0}.ft h2{font-size:clamp(32px,4.2vw,56px);line-height:1.08}.ft p{margin:14px 0 0;color:rgba(255,255,255,.85);max-width:34ch}
+.fl{display:flex;gap:18px;flex-wrap:wrap;max-width:520px;justify-content:flex-end}.fl a{font:500 16px var(--sans);text-decoration:none;color:#fff}.fl a:hover{text-decoration:underline}
 .fd{border:0;border-top:1px dashed rgba(255,255,255,.85);margin:clamp(30px,6vh,60px) 0 0;width:100%}
-.fb{margin-top:auto;padding:clamp(24px,4vw,44px)}.fb .wmk{display:inline-block;border-top:1px solid #fff;padding-top:3px;font:400 34px/1 var(--serif);margin-bottom:18px}
-.fm{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase}.fm a{color:#fff;text-decoration:none}.fm a:hover{text-decoration:underline}
-.lgf{display:block;margin-top:14px;font:400 12px/1.5 var(--sans);color:rgba(255,255,255,.85);max-width:90ch;text-transform:none}.lgf a{color:#fff;text-decoration:underline;cursor:pointer}
+.fb{margin-top:auto;padding:clamp(24px,4vw,44px)}.wmk{display:inline-block;border-top:1px solid #fff;padding-top:3px;font:400 34px/1 var(--serif);margin-bottom:18px}
+.fm{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase}.fm a{color:#fff;text-decoration:none}.lgf{display:block;margin-top:14px;font-size:12px;color:rgba(255,255,255,.85)}
 mark{background:rgba(255,236,160,.9);color:#14291f;padding:0 3px;border-radius:2px}.foot mark{background:rgba(255,255,255,.22);color:#fff}
-/* окна */
 .lgm{position:fixed;inset:0;z-index:90;background:rgba(15,40,30,.5);overflow:auto;padding:24px 14px}.lgm[hidden]{display:none}
-.lgb{position:relative;max-width:780px;margin:0 auto;background:#fff;border-radius:14px;padding:clamp(24px,4vw,44px);color:var(--tx)}.lgb h2{font-size:clamp(28px,4vw,42px);margin:0 44px 10px 0}.lgb h3{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:24px 0 6px;color:var(--g)}
-.lgb p,.lgb li{font-size:14px;margin:6px 0;color:#2b3d34}.lgb table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.lgb td,.lgb th{border:1px solid var(--ln);padding:8px 10px;text-align:left;vertical-align:top}.lgb th{background:var(--cr);color:var(--g);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.lgb a,.ag a{color:var(--g);text-decoration:underline;cursor:pointer}.lgx{position:absolute;right:14px;top:14px;width:38px;height:38px;border:1px solid var(--ln);border-radius:50%;background:#fff;font-size:20px;line-height:1}.lgx:hover{border-color:var(--g)}
-#lgc{position:fixed;left:20px;bottom:20px;max-width:440px;z-index:80;background:#fff;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:16px 18px;font-size:13px;display:none;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 40px rgba(15,40,30,.14)}
-#lgc p{margin:0;flex:1 1 100%;color:#33463d}#lgc a{color:var(--g)}#lgc button{height:38px;padding:0 14px;border-radius:3px;border:1px solid var(--ln);background:#fff;color:var(--g);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}#lgc button.m{background:var(--g);border-color:var(--g);color:#fff}
-.ag{position:fixed;inset:0;z-index:95;background:#fff;overflow:auto}.ag[hidden]{display:none}.agi{max-width:520px;margin:0 auto;padding:clamp(40px,10vh,100px) 24px}
-.agi .brand{margin-bottom:34px}.agh{font:400 clamp(32px,6vw,48px)/1.06 var(--serif);margin:0 0 14px}.agh em{font-style:italic;color:var(--g)}.agp{color:#33463d;font-size:15px}.agr{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
-#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--g);color:#fff;padding:13px 22px;border-radius:3px;font:500 12px var(--mono);letter-spacing:.06em;opacity:0;pointer-events:none;transition:.35s;z-index:99}#toast.show{opacity:1;transform:translate(-50%,0)}
+.lgb{position:relative;max-width:780px;margin:0 auto;background:#fff;border-radius:14px;padding:clamp(24px,4vw,44px)}.lgb h2{font-size:clamp(28px,4vw,42px);margin:0 44px 10px 0}
+.lgb h3{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:24px 0 6px;color:var(--g)}.lgb p{font-size:14px;margin:6px 0;color:#2b3d34}
+.lgb table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.lgb td,.lgb th{border:1px solid var(--ln);padding:8px 10px;text-align:left;vertical-align:top}.lgb th{background:var(--cr);color:var(--g);font:500 11px var(--mono);text-transform:uppercase}
+.lgb a{color:var(--g)}.lgx{position:absolute;right:14px;top:14px;width:38px;height:38px;border:1px solid var(--ln);border-radius:50%;background:#fff;font-size:20px;line-height:1}
+#lgc{position:fixed;left:20px;bottom:20px;max-width:440px;z-index:80;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:16px 18px;font-size:13px;display:none;gap:10px;flex-wrap:wrap;box-shadow:0 10px 40px rgba(15,40,30,.14)}
+#lgc p{margin:0;flex:1 1 100%}#lgc button{height:38px;padding:0 14px;border-radius:3px;border:1px solid var(--g);background:var(--g);color:#fff;font:500 11px var(--mono);text-transform:uppercase}
+.drwb{position:fixed;inset:0;z-index:99;background:rgba(15,40,30,.5);opacity:0;pointer-events:none;transition:opacity .3s}.drwb.on{opacity:1;pointer-events:auto}
+.drw{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);z-index:100;background:#fff;border-left:1px solid var(--g);transform:translateX(104%);transition:transform .35s var(--out);display:flex;flex-direction:column;padding:96px 22px 28px;overflow:auto;visibility:hidden}.drw.on{transform:none;visibility:visible}
+.drw a{display:block;border-bottom:1px solid var(--ln2);padding:13px 4px;font:400 20px/1.2 var(--serif);color:var(--g);text-decoration:none}.drw a:hover{background:var(--cr)}
+.drw .acc{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln2);background:transparent;padding:18px 4px;font:400 24px/1.2 var(--serif);letter-spacing:-.01em;color:var(--g)}
+.drw .acc:hover{background:var(--cr)}.drw .acc i{width:10px;height:10px;border-right:1.5px solid var(--g);border-bottom:1.5px solid var(--g);transform:rotate(45deg);transition:transform .3s var(--out);margin-right:4px}
+.drw .acc[aria-expanded="true"] i{transform:rotate(-135deg)}
+.drw .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--out)}.drw .sub.on{grid-template-rows:1fr}.drw .sub>div{overflow:hidden;min-height:0}
+.drw .sub a{padding:12px 4px 12px 16px;font-size:18px}.drw a.top1{padding:18px 4px;font-size:24px}
+.drw .gt{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding:26px 4px 6px}.drw .gt:first-child{padding-top:0}
 .rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--out),transform 1s var(--out)}.rv.in{opacity:1;transform:none}
-@media(max-width:900px){.layout,.review-list,.controls{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric:nth-child(3){padding-left:0;border-left:0}.fields.two{grid-template-columns:1fr}.hero{margin:84px 12px 0}.story{height:calc(100vh*(var(--n)*.8 + 2.4))}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}.rtx .rw{color:var(--tx)!important}}
-
-.box{container-type:size}
-.caps{position:absolute;inset:0;pointer-events:none;transition:opacity .6s}.fig:not([data-s="1"]) .caps{opacity:0}
-.cap{position:absolute;width:23%;font-size:13px}.cap i{display:block;font:500 11px var(--mono);font-style:normal;letter-spacing:.08em;color:#56655d;margin-bottom:6px;border-top:1px solid var(--ln);padding-top:6px}
-.cap h4{margin:0;font:400 clamp(16px,2.1cqw,28px)/1.15 var(--serif);letter-spacing:-.01em;color:var(--g)}.cap p{margin:8px 0 0;font-size:clamp(11px,1.15cqw,15px);line-height:1.45;color:#33463d}
-.cap.tl{left:4%;top:12%}.cap.tr{right:4%;top:12%}.cap.bl{left:4%;bottom:14%}.cap.br{right:4%;bottom:14%}
-.captop{position:absolute;left:0;right:0;top:4%;text-align:center;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#56655d}
-.capbar{position:absolute;left:0;right:0;bottom:4%;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 4%}.capbar span{font:500 clamp(10px,1cqw,12px) var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--ln);border-radius:3px;padding:7px 10px;color:var(--g);background:rgba(255,255,255,.55)}
-@media(max-width:900px){.caps{display:none}}
-/* большие тёмные панели: картина */
-.plan.hot,.ctac.dk,.nextstep{background:linear-gradient(rgba(8,30,22,.58),rgba(8,30,22,.74)),url("https://cdn.gallerix.asia/sr/_UNK/2776464080/3424321695.jpg") center/cover no-repeat,#0f3d2e}
-.results-hide #metrics,.results-hide .reviews-panel,.results-hide .layout,.results-hide #nextStep{display:none!important}
-/* вход */
-.ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:#fff}.ag[hidden]{display:none}
-.agl{position:relative;margin:20px;border-radius:14px;overflow:hidden;background:#0f3d2e;min-height:calc(100vh - 40px)}.agl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.agl:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,28,20,.6),rgba(6,28,20,.1) 60%)}
-.agl span{position:absolute;left:32px;bottom:28px;z-index:2;color:#fff;border-top:1px solid #fff;padding-top:4px;font:400 34px/1 var(--serif)}
-.agi{width:100%;align-self:center;padding:clamp(32px,6vh,72px) clamp(24px,5vw,72px)}
-@media(max-width:860px){.ag{grid-template-columns:1fr}.agl{display:none}}
-
-@media(max-width:860px){
- .ag{display:flex;background:linear-gradient(rgba(6,28,20,.42),rgba(6,28,20,.42)),url("https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1100&q=78&output=jpg") center/cover no-repeat,#0f3d2e;padding:12px}
- .agl{display:none}.agi{width:100%;max-width:520px;background:#fff;border-radius:14px;padding:26px 22px 30px;margin:auto}.agi .brand{margin-bottom:22px}.ag a.brand{text-decoration:none}
-}
-@media(max-width:700px){
- html{scroll-padding-top:calc(var(--hh,120px) + 8px)}
- .top{background:rgba(238,241,238,.96);}
- .hbar,.top.sc .hbar{padding:10px 16px 8px;gap:8px 12px;align-items:center}.brand{font-size:22px;min-width:36px}.top-right{margin-left:auto}.lgacc{height:36px;padding:0 14px}
- .tabs{gap:8px}.tab{flex:1;font-size:10px;letter-spacing:.03em;white-space:nowrap;padding-top:7px;text-align:center}
- .hero{margin:calc(var(--hh,120px) + 10px) 12px 0;min-height:max(520px,calc(100svh - var(--hh,120px) - 30px))}.hero.sm{min-height:max(420px,56svh)}
- .hero>div{padding:0 20px 24px}.hero h1{font-size:clamp(32px,9.4vw,44px)}.hero .row p{font-size:16px}
- .fl{flex-direction:column;justify-content:flex-start;max-width:none;gap:10px}.fl a{font-size:15px;overflow-wrap:anywhere}
- .ctac svg{display:none}.ctac{min-height:0}.ctas{padding:0 12px 12px}
- .foot{margin:12px}.foot>img{display:none}.foot{background:linear-gradient(rgba(10,32,24,.55),rgba(10,32,24,.7)),url("https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1100&q=78&output=jpg") center/cover no-repeat,#2f4a3c}
- .plan.hot,.ctac.dk,.nextstep{background:linear-gradient(rgba(8,30,22,.58),rgba(8,30,22,.74)),url("https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1100&q=78&output=jpg") center/cover no-repeat,#0f3d2e}
- .fm{gap:6px 14px}.lgf{font-size:12px}
-}
-@media(max-width:900px){.cov{gap:6px;padding:10px;left:4%;right:4%;top:4%;bottom:4%}.covh i{padding:6px 10px;font-size:18px}.covh h3{font-size:18px;padding:8px}.covh svg{width:26px;margin:6px 10px}.lab{padding:5px 8px;font-size:10px}.cg{gap:6px}.cg div{padding:6px 8px;font-size:12px}.pn1{padding:16px;gap:10px}.pn1 .num{font-size:44px}.pn1 h3{font-size:20px}.pn1 p,.pn1 li{font-size:12.5px}.pn1 ul{gap:5px}.pn1 li{padding-top:5px}}
-@media(max-width:900px){.sl .t{padding:6px 0;font-size:16px}.sl .d{font-size:12.5px;line-height:1.4;padding-left:30px}.sl li.on .d{padding-bottom:8px;max-height:200px}}
-
-/* --- одна страница + панель управления --- */
-.tab-panel{display:block}
-.bgb{width:48px;height:44px;border:1px solid var(--g);border-radius:3px;background:transparent;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0;flex:none;transition:background .25s}
-.bgb span{display:block;width:20px;height:1.5px;background:var(--g);transition:transform .35s var(--out),opacity .2s,background .25s}
-.bgb:hover{background:var(--g)}.bgb:hover span{background:#fff}
-.bgb.x span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}.bgb.x span:nth-child(2){opacity:0}.bgb.x span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
-.top-cta{display:inline-flex}
-@media(max-width:760px){.top-cta{display:none}}
-.dash{position:fixed;inset:0;z-index:70;background:var(--bg);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
-.dash[hidden]{display:none}
-.dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--pad);border-bottom:1px solid var(--ln)}
-.dtop .dt{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
-.dbody{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:0}
-.dside{display:flex;gap:4px;overflow-x:auto;padding:8px var(--pad);border-bottom:1px solid var(--ln2);background:var(--cr);scrollbar-width:none}
-.dside::-webkit-scrollbar{display:none}
-.dside button{border:0;background:transparent;height:42px;padding:0 14px;border-radius:3px;color:var(--mu);font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;text-align:left;transition:background .25s,color .25s}
-.dside button:hover{color:var(--g)}
-.dside button.on{background:var(--g);color:#fff}
-@media(min-width:900px){.dbody{grid-template-columns:260px minmax(0,1fr);grid-template-rows:1fr}.dside{flex-direction:column;border-bottom:0;border-right:1px solid var(--ln);padding:24px 16px;overflow:auto}.dside button{height:48px}}
-.dmain{overflow:auto;padding:22px 16px 100px;min-width:0}
-@media(min-width:760px){.dmain{padding:32px clamp(24px,4vw,56px) 100px}}
-.dsec{display:none;max-width:1120px;margin:0 auto}
-.dsec.on{display:block;animation:dsin .5s var(--out) both}
-@keyframes dsin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.dash .rv{opacity:1!important;transform:none!important}
-.dash .plans{margin-top:18px}
-.dsrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln2);font-size:15px}
-.dsrow small{display:block;color:var(--mu)}
-.dsrow a,.dsrow .linkbtn,[data-del]{cursor:pointer;color:var(--g);text-decoration:underline}
-
-/* --- облегчение: меньше эффектов, плавная прокрутка на телефоне --- */
-rect[filter="url(#gr)"]{display:none}
-@media(max-width:900px){.fsvg circle[filter]{filter:none;opacity:.55}.story{height:calc(100vh*(var(--n)*.45 + 1.2))}}
-@media(pointer:coarse){html{scroll-behavior:auto}.rv{transition-duration:.35s!important}}
-.hbar{transition:none}
-
-.drwb{position:fixed;inset:0;z-index:99;background:rgba(15,40,30,.5);opacity:0;pointer-events:none;transition:opacity .3s}
-.drwb.on{opacity:1;pointer-events:auto}
-.drw{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);z-index:100;background:#fff;border-left:1px solid var(--g);transform:translateX(104%);transition:transform .35s var(--out);display:flex;flex-direction:column;padding:96px 22px 28px;overflow:auto;visibility:hidden}
-.drw.on{transform:none;visibility:visible}
-.drw a,.drw .mi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln2);background:transparent;padding:18px 4px;font:400 24px/1.2 var(--serif);letter-spacing:-.01em;color:var(--g);text-decoration:none;cursor:pointer}
-.drw a:active,.drw .mi:active,.drw a:hover,.drw .mi:hover{background:var(--cr)}
-</style></head><body><div class="ag" id="ag" hidden role="dialog" aria-modal="true" aria-labelledby="agh"><div class="agl"><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" srcset="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=800&q=80&output=jpg 800w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg 1400w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=2200&q=80&output=jpg 2200w" sizes="100vw" alt="" decoding="async" loading="lazy" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg'"><span>WOS VoC</span></div><div class="agi">
-<a class="brand" href="#"><span class="bf">WOS VoC</span></a>
-<h2 class="agh" id="agh">Войдите, чтобы <em>сохранять</em> разборы</h2>
-<p class="agp">Без пароля: пришлём одноразовый код в Telegram или на почту. Аккаунт создаётся при первом входе, в нём хранятся ваши разборы и баланс.</p>
-<p class="agp" id="agn" hidden style="color:var(--acct)">Режим предпросмотра: регистрация ещё не включена на сервере, отправка кода пока не работает.</p>
-<label class="agc"><input type="checkbox" id="agk"><span>Я даю согласие на обработку моих данных для входа и ведения аккаунта (Telegram ID и имя профиля либо почта) на условиях <a href="#privacy" data-d="privacy">Политики конфиденциальности</a>.</span></label>
-<button class="btn big" type="button" id="agtg" hidden>Войти через Telegram</button>
-<p class="agp" id="agor" hidden style="text-align:center;margin:12px 0 0">или по почте</p>
-<form id="ag1" novalidate hidden><div class="fields"><label for="agm">Почта</label><input type="email" id="agm" autocomplete="email" inputmode="email" maxlength="254" placeholder="name@example.com" required></div>
-<button class="btn big" type="submit" id="agb1">Получить код</button></form>
-<form id="ag2" hidden novalidate><p class="agp" id="agt"></p><div class="fields"><label for="agcd">Код из письма</label><input type="text" id="agcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
-<button class="btn big" type="submit" id="agb2">Войти</button>
-<div class="agr"><button class="linkbtn" type="button" id="agre">Отправить код ещё раз</button><button class="linkbtn" type="button" id="agch">Назад</button></div></form>
-<div class="error" id="age" role="alert"></div>
-<p class="alt"><button class="linkbtn" type="button" id="ags">Продолжить без аккаунта</button> · <a href="#privacy" data-d="privacy">Политика</a> · <a href="#oferta" data-d="oferta">Оферта</a></p>
-</div></div>
-<header class="top" id="hd"><div class="prog" id="prog"></div><div class="hbar"><a class="brand" href="#"><span class="bf">WOS VoC</span><span class="bm">W</span></a><div class="top-right"><div class="status" id="status">Подключаемся к серверу…</div><button class="lgacc" id="acb" type="button" hidden>Войти</button><a class="top-cta" href="https://t.me/marat_ws" target="_blank" rel="noopener">Пилот для бренда</a><button class="bgb" id="bgb" type="button" aria-label="Меню" aria-expanded="false" aria-controls="drw"><span></span><span></span><span></span></button></div></div></header><main><section id="tab-voc" class="tab-panel active"><section class="hero "><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" srcset="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=800&q=80&output=jpg 800w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg 1400w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=2200&q=80&output=jpg 2200w" sizes="100vw" alt="" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg'"><div><span class="eyebrow">WOS Customer Intelligence</span><h1>Узнайте, почему покупатели <em>недовольны</em> вашими товарами</h1><div class="hr"></div><div class="row"><p>Узнайте, на что жалуются покупатели Wildberries и Ozon, за что хвалят и что исправить в первую очередь. Без регистрации и без программистов.</p><div class="acts"><button class="btn" id="sampleBtn" type="button">Посмотреть пример</button><button class="btn secondary" type="button" data-dash="new">Получить свой отчёт</button></div></div></div></section><div class="backed"><span>Источники данных</span><b>Wildberries</b><b>Ozon</b><b>CSV</b><b>ИИ-агент</b></div><div class="rtxs"><p class="rtx">Пример откроется сразу, ключ не нужен. Свой отчёт строится по названию бренда из открытых источников или по вашему ключу API.</p><div class="chips"><span>Размер и посадка</span><span>Ткань и пошив</span><span>Цвет и фото</span><span>Что исправить первым</span></div></div><section class="story" id="st1" style="--n:5"><div class="pin"><div class="box"><div class="fig" data-s="1"><svg class="fsvg" viewBox="0 0 900 680" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>
-<filter id="bl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="26"/></filter>
-<filter id="gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 .08  0 0 0 0 .12  0 0 0 0 .1  0 0 0 .9 -.32"/></filter>
-<clipPath id="cL"><path d="M450 150L240 520L450 400Z"/></clipPath><clipPath id="cR"><path d="M450 150L660 520L450 400Z"/></clipPath><clipPath id="cB"><path d="M240 520L660 520L450 400Z"/></clipPath><clipPath id="cA"><path d="M450 150L660 520L240 520Z"/></clipPath>
-<pattern id="ht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#6a756f" stroke-width=".7" opacity=".45"/></pattern></defs>
-<circle cx="450" cy="340" r="310" fill="rgba(255,255,255,.4)" stroke="rgba(20,41,31,.16)"/>
-<path d="M60 560Q450 330 880 150" fill="none" stroke="rgba(20,41,31,.22)"/><path d="M20 250Q330 520 880 470" fill="none" stroke="rgba(20,41,31,.22)"/>
-<path d="M620 0H900V260Z" fill="url(#ht)"/><line x1="450" y1="0" x2="450" y2="680" stroke="rgba(20,41,31,.18)" stroke-dasharray="3 6"/><line x1="0" y1="340" x2="900" y2="340" stroke="rgba(20,41,31,.12)" stroke-dasharray="3 6"/>
-<g class="tri"><g clip-path="url(#cL)"><rect width="900" height="680" fill="#587a68"/><circle cx="300" cy="470" r="90" fill="#14392c" filter="url(#bl)"/><circle cx="430" cy="260" r="70" fill="#c3d2c0" filter="url(#bl)"/></g>
-<g clip-path="url(#cR)"><rect width="900" height="680" fill="#a8b59d"/><circle cx="580" cy="440" r="90" fill="#e1d393" filter="url(#bl)"/><circle cx="470" cy="260" r="60" fill="#4f7060" filter="url(#bl)"/></g>
-<g clip-path="url(#cB)"><rect width="900" height="680" fill="#869580"/><circle cx="450" cy="500" r="80" fill="#eceac9" filter="url(#bl)"/><circle cx="330" cy="505" r="50" fill="#2a5644" filter="url(#bl)"/></g>
-<g clip-path="url(#cA)"><rect width="900" height="680" filter="url(#gr)" opacity=".75"/></g>
-<path d="M450 150L240 520L660 520ZM450 150L450 400M240 520L450 400M660 520L450 400" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/></g>
-<g class="ann"><rect x="205" y="120" width="490" height="430" fill="none" stroke="rgba(20,41,31,.4)" stroke-dasharray="5 5"/><rect x="238" y="152" width="490" height="430" fill="none" stroke="rgba(20,41,31,.3)" stroke-dasharray="5 5"/>
-<text x="450" y="108" text-anchor="middle">W <tspan data-w>245</tspan></text><text x="742" y="372">H <tspan data-h>283</tspan></text><path d="M700 150h-10M695 145v10" stroke="#6a756f"/></g></svg>
-<div class="caps"><div class="captop">Отчёт по отзывам · Wildberries · Ozon</div><div class="cap tl"><i>01</i><h4>Что исправить первым</h4><p>Выводы по выборке отзывов: AI или эвристика, с приоритетами правок.</p></div><div class="cap tr"><i>02</i><h4>Темы отзывов</h4><p>Повторяющиеся темы с долей отзывов: размер и посадка, ткань и пошив, цвет, доставка.</p></div><div class="cap bl"><i>03</i><h4>Тональность</h4><p>Доля позитивных, смешанных и негативных отзывов.</p></div><div class="cap br"><i>04</i><h4>Товары с сигналами</h4><p>Какие позиции чаще вызывают вопросы и жалобы.</p></div><div class="capbar"><span>Размер и посадка</span><span>Ткань и пошив</span><span>Цвет и фото</span><span>Что исправить первым</span></div></div><div class="xy" id="xy">X 000<br>Y 000</div><div class="cds"><div class="cd c1"><div><span>Темы отзывов</span><span>02</span></div></div><div class="cd c2"><div><span>Тональность</span><span>03</span></div></div><div class="cd c3"><div><span>Товары с сигналами</span><span>04</span></div></div></div><div class="cov"><div class="covh"><i>W</i><h3>Отчёт по отзывам</h3><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M10 10H110L60 100Z" fill="none" stroke="#14291f" stroke-width="1.2" stroke-dasharray="2 5"/><path d="M30 24H90L60 78Z" fill="none" stroke="#14291f" stroke-width="1" stroke-dasharray="2 5"/></svg></div><div class="lab">Разделы отчёта</div><div class="cg"><div><span>Темы отзывов</span><span>02</span></div><div><span>Тональность</span><span>03</span></div><div><span>Товары с сигналами</span><span>04</span></div><div><span>Примеры отзывов</span><span>05</span></div></div><div class="lab">Первым делом</div><div class="cg" style="grid-template-columns:1fr"><div><span>Что исправить первым</span><span>01</span></div></div><div class="covf">*Выводы по выборке отзывов: AI или эвристика, с приоритетами правок.</div></div></div></div><div class="side"><h2>Всё, что нужно, <em>на одной странице</em></h2><ol class="sl"><li><div class="t"><i>01</i><span>Что исправить первым</span></div><div class="d">Выводы по выборке отзывов: AI или эвристика, с приоритетами правок.</div></li><li><div class="t"><i>02</i><span>Темы отзывов</span></div><div class="d">Повторяющиеся темы с долей отзывов: размер и посадка, ткань и пошив, цвет, доставка.</div></li><li><div class="t"><i>03</i><span>Тональность</span></div><div class="d">Доля позитивных, смешанных и негативных отзывов.</div></li><li><div class="t"><i>04</i><span>Товары с сигналами</span></div><div class="d">Какие позиции чаще вызывают вопросы и жалобы.</div></li><li><div class="t"><i>05</i><span>Примеры отзывов</span></div><div class="d">Исходные тексты покупателей, на которые можно опереться.</div></li></ol></div></div></section><div class="ctas"><div class="ctac"><h3>Посмотреть пример отчёта</h3><p>Пример откроется сразу, ключ не нужен.</p><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M10 10H110L60 100Z" fill="none" stroke="#14291f" stroke-width="1.2" stroke-dasharray="2 5"/><path d="M30 24H90L60 78Z" fill="none" stroke="#14291f" stroke-width="1" stroke-dasharray="2 5"/></svg><button class="btn" data-click="sampleBtn" type="button">Посмотреть пример</button></div><a class="ctac dk" href="#" data-dash="new"><h3>Получить свой отчёт</h3><span class="go">→</span></a></div></section><section id="tab-conversations" class="tab-panel active"><section class="hero sm"><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" srcset="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=800&q=80&output=jpg 800w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg 1400w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=2200&q=80&output=jpg 2200w" sizes="100vw" alt="" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg'"><div><span class="eyebrow">Conversation intelligence</span><h1>Переписки и комментарии → решения</h1><div class="hr"></div><div class="row"><p>Анализ обращений помогает увидеть, что покупатели спрашивают, что им непонятно и какие темы повторяются в коммуникации с брендом.</p><div class="acts"></div></div></div></section><div class="rtxs"><p class="rtx">Конкретные выводы зависят от состава и качества предоставленных данных. Для анализа частных переписок бренд должен иметь право передавать эти данные; перед обработкой следует исключить ненужные персональные сведения.</p></div><section class="story" id="st2" style="--n:3"><div class="pin"><div class="box"><div class="fig" data-s="1"><div class="pn1 on"><span class="eyebrow">CASE 01</span><h3>Around</h3><p>Демонстрационный кейс анализа коммуникации и покупательских вопросов.</p><a class="case" href="https://maratandrejcenko8-ui.github.io/around-/" target="_blank" rel="noopener">Открыть кейс ↗</a></div><div class="pn1"><span class="eyebrow">REPORT EXAMPLE</span><h3>Пример аналитического отчёта</h3><p>Посмотрите, как можно представить наблюдения, повторяющиеся вопросы и сигналы для команды бренда.</p><a class="case" href="https://maratandrejcenko8-ui.github.io/report/" target="_blank" rel="noopener">Открыть отчёт ↗</a></div><div class="pn1"><span class="eyebrow">Анализ переписок</span><h3>Что анализируется</h3><div class="chips"><span>Размеры и посадка</span><span>Доставка и возвраты</span><span>Повторяющиеся вопросы</span><span>Неясности в карточках</span><span>Интерес к товарам</span></div></div></div></div><div class="side"><h2>Переписки и комментарии<br>→ решения</h2><ol class="sl"><li><div class="t"><i>01</i><span>Around</span></div><div class="d">Демонстрационный кейс анализа коммуникации и покупательских вопросов.</div></li><li><div class="t"><i>02</i><span>Пример аналитического отчёта</span></div><div class="d">Посмотрите, как можно представить наблюдения, повторяющиеся вопросы и сигналы для команды бренда.</div></li><li><div class="t"><i>03</i><span>Что анализируется</span></div><div class="d">Размеры и посадка · Доставка и возвраты · Повторяющиеся вопросы · Неясности в карточках · Интерес к товарам</div></li></ol></div></div></section></section><section id="tab-implementation" class="tab-panel active"><section class="hero sm"><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" srcset="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=800&q=80&output=jpg 800w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg 1400w,https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=2200&q=80&output=jpg 2200w" sizes="100vw" alt="" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg'"><div><span class="eyebrow">Implementation</span><h1>От источников к понятным решениям</h1><div class="hr"></div><div class="row"><p>Внедрение начинается с согласования задачи и доступных данных. Не нужно подключать все источники сразу.</p><div class="acts"></div></div></div></section><div class="rtxs"><p class="rtx">Набор данных зависит от источника. Наличие Telegram-канала не означает доступ к личным сообщениям; подключение частных обращений требует отдельного разрешённого способа доступа.</p></div><section class="story" id="st3" style="--n:6"><div class="pin"><div class="box"><div class="fig" data-s="1"><div class="pn1 on"><div class="num">01</div><h3>Определяем задачу</h3><p>Выбираем категорию, товары и вопросы, на которые бренд хочет получить ответы.</p></div><div class="pn1"><div class="num">02</div><h3>Подключаем источники</h3><p><b>Отзывы:</b> публичные страницы, разрешённые API или выгрузки продавца. <b>Переписки:</b> согласованный экспорт или интеграция с доступным каналом, например Telegram или CRM.</p></div><div class="pn1"><div class="num">03</div><h3>Согласуем доступ и безопасность</h3><p>Бренд подтверждает право передавать данные. API-ключи и токены передаются безопасно и хранятся на сервере, не в браузере и не в публичном коде.</p></div><div class="pn1"><div class="num">04</div><h3>Проводим пилот</h3><p>Проверяем качество данных, формируем первый отчёт и согласуем, какие выводы действительно полезны.</p></div><div class="pn1"><div class="num">05</div><h3>Переходим к регулярной аналитике</h3><p>После успешного пилота определяем частоту обновления, автоматизацию и формат дальнейшей работы.</p></div><div class="pn1"><div class="num">06</div><h3>Что понадобится от бренда</h3><ul><li>Название бренда и список товаров или категорий.</li><li>Ссылки на публичные карточки и источники отзывов.</li><li>При необходимости — доступ к официальному API или выгрузка из кабинета продавца.</li><li>Для переписок — согласованный экспорт или разрешённый доступ к системе, где они хранятся.</li><li>Контакт ответственного за проект и описание задачи.</li></ul></div></div></div><div class="side"><h2>От источников<br>к понятным решениям</h2><ol class="sl"><li><div class="t"><i>01</i><span>Определяем задачу</span></div><div class="d">Выбираем категорию, товары и вопросы, на которые бренд хочет получить ответы.</div></li><li><div class="t"><i>02</i><span>Подключаем источники</span></div><div class="d"><b>Отзывы:</b> публичные страницы, разрешённые API или выгрузки продавца. <b>Переписки:</b> согласованный экспорт или интеграция с доступным каналом, например Telegram или CRM.</div></li><li><div class="t"><i>03</i><span>Согласуем доступ и безопасность</span></div><div class="d">Бренд подтверждает право передавать данные. API-ключи и токены передаются безопасно и хранятся на сервере, не в браузере и не в публичном коде.</div></li><li><div class="t"><i>04</i><span>Проводим пилот</span></div><div class="d">Проверяем качество данных, формируем первый отчёт и согласуем, какие выводы действительно полезны.</div></li><li><div class="t"><i>05</i><span>Переходим к регулярной аналитике</span></div><div class="d">После успешного пилота определяем частоту обновления, автоматизацию и формат дальнейшей работы.</div></li><li><div class="t"><i>06</i><span>Что понадобится от бренда</span></div><div class="d">Название бренда и список товаров или категорий.…</div></li></ol></div></div></section></section><section class="planwrap" id="pricing"><div class="kick">Тарифы</div><h2 class="h">Платите за <em>разбор</em></h2>
-<p class="plansub">Один разбор — одна единица на балансе аккаунта. Выберите формат: разово, пакетом или пакетом с месячной подпиской.</p>
-<div class="plans" id="planGrid"></div>
-<p class="planfoot" id="planNote">Оплата через платёжный сервис Robokassa. Чек самозанятого приходит на почту после оплаты. Оплачивая, вы принимаете <a href="#oferta" data-d="oferta">Оферту</a> и <a href="#privacy" data-d="privacy">Политику конфиденциальности</a>. Единицы зачисляем на ваш аккаунт. Нужно больше разборов или несколько площадок? <a href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9D%D1%83%D0%B6%D0%BD%D0%BE%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5%20%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80%D0%BE%D0%B2%20WOS%20VoC." target="_blank" rel="noopener">Напишите в Telegram</a>.</p></section><details class="cross" id="cross"><summary><span class="eyebrow">Обучение</span><span class="sumtitle">Хотите уметь делать такие системы сами?</span></summary><p>Поможем подобрать обучение, после которого вы и ваша команда сможете сами собирать данные, строить аналитику и автоматизировать рутину с помощью ИИ, без штата программистов.</p>
-<div class="cross-grid">
-<div class="item"><span class="kind">Курс · 2 мес</span><b>Искусственный интеллект в маркетинге</b><span>Анализ отзывов, тексты, аналитика и автоматизация рутины с помощью ИИ.</span><span class="meta">32 часа</span><div class="price">20 000 ₽<small>при единовременной оплате</small></div></div>
-<div class="item"><span class="kind">Курс · 3 мес</span><b>Продвижение на маркетплейсах</b><span>Карточки, реклама, работа с отзывами и рост продаж на Wildberries и Ozon.</span><span class="meta">54 часа</span><div class="price">24 000 ₽<small>при единовременной оплате</small></div></div>
-<div class="item"><span class="kind">Курс · 2 мес</span><b>Воронки продаж и чат-боты</b><span>Как автоматизировать общение с клиентами и собирать заявки без штата программистов.</span><span class="meta">40 часов</span><div class="price">31 200 ₽<small>при единовременной оплате</small></div></div>
-<div class="item"><span class="kind">Профессия · 6 мес</span><b>Менеджер по работе с маркетплейсами</b><span>Полная программа для сотрудника или владельца бизнеса. Диплом о профессиональной переподготовке.</span><span class="meta">256 часов</span><div class="price">90 000 ₽<small>при единовременной оплате</small></div></div>
-</div>
-<div class="cross-cta"><a class="btn" href="mailto:maratandrejcenko8@mail.ru?subject=%D0%9E%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%98%D0%98%20%D0%B8%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8E%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC&body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%98%D0%98%20%D0%B8%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0.%20%D0%9A%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F%3A%20%0A%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B0%3A%20">Записаться на консультацию</a><a class="btn secondary" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%98%D0%98%20%D0%B8%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81%D0%B0." target="_blank" rel="noopener">Написать в Telegram</a></div></details><footer class="foot" id="contact"><img src="https://crosti.ru/patterns/00/21/20/8b_preview_4b521dc2.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'"><div class="ft"><div><h2>WOS Customer Intelligence</h2><p>Единая аналитика покупательского опыта</p></div><nav class="fl"><a href="mailto:maratandrejcenko8@mail.ru">Почта · maratandrejcenko8@mail.ru</a><a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram · @marat_ws</a><a href="https://www.instagram.com/maratu522/" target="_blank" rel="noopener">Instagram · @maratu522</a><a href="https://maratandrejcenko8-ui.github.io/around-/" target="_blank" rel="noopener">Кейс Around</a><a href="https://maratandrejcenko8-ui.github.io/report/" target="_blank" rel="noopener">Пример отчёта</a></nav></div><hr class="fd"><div class="fb"><span class="wmk">WOS VoC</span><div class="fm"><a href="#privacy" data-d="privacy">Политика</a><a href="#oferta" data-d="oferta">Оферта</a><a href="#cookie" data-d="cookie">Cookie</a><span>© WOS Customer Intelligence</span></div><small class="lgf">Исполнитель: <mark data-s="fio">[ФИО]</mark>, самозанятый, ИНН <mark data-s="inn">[ИНН]</mark> · <a data-mail href="mailto:">e-mail</a> · Сервис независимый и не связан с Wildberries и Ozon.</small></div></footer></main>
-<div class="drwb" id="drwb"></div>
-<aside class="drw" id="drw" aria-label="Меню" aria-hidden="true"><button class="mi" type="button" data-dash="new">Аккаунт</button><a href="#tab-conversations">Анализ переписок</a><a href="#pricing">Тарифы</a><a href="#info" data-d="info">Контакты и документы</a></aside>
-<div class="dash" id="dash" hidden role="dialog" aria-modal="true" aria-label="Панель управления">
-<div class="dtop"><a class="brand" href="#" data-dclose><span class="bf">WOS VoC</span><span class="bm">W</span></a><span class="dt">Панель управления</span><button class="btn secondary" type="button" data-dclose>Закрыть ×</button></div>
-<div class="dbody"><nav class="dside" aria-label="Разделы панели"><button type="button" data-ds="new" class="on">Разбор</button><button type="button" data-ds="reports">Мои разборы</button><button type="button" data-ds="account">Аккаунт и оплата</button></nav>
-<div class="dmain">
-<section class="dsec on tool" id="ds-new"><div class="panel livepanel" id="livePanel"><div class="panelhead"><h2>Свой отчёт за несколько минут</h2><span class="tag">Без регистрации</span></div>
-<ol class="how" id="howSteps"><li><b>Выберите способ</b><span>Без ключа, Wildberries или Ozon. Другие: загрузкой файла</span></li><li><b>Бренд или ключ API</b><span>Без ключа: только название бренда. Ключ только на чтение, мы его не сохраняем</span></li><li><b>Укажите период</b><span>До 12 месяцев</span></li><li><b>Получите отчёт</b><span>Темы, жалобы, что делать</span></li></ol>
-<div class="seg" role="tablist"><button class="segbtn on" data-mp="open" type="button">Без ключа</button><button class="segbtn" data-mp="wildberries" type="button">Wildberries</button><button class="segbtn" data-mp="ozon" type="button">Ozon</button></div>
-<div id="openHint" class="openhint"><b>Разбор без ключа и без доступа к кабинету.</b> Введите название бренда ниже. Система найдёт товары бренда в открытом каталоге Wildberries, а встроенный ИИ-агент поищет отзывы на открытых сайтах. В отчёте будут темы, проценты и что исправить первым. Выборка из открытых источников может быть неполной.</div>
-<div id="wbFields" class="fields" hidden><label for="wbToken">Токен Wildberries</label><input type="password" id="wbToken" autocomplete="off" spellcheck="false" placeholder="Вставьте токен категории «Вопросы и отзывы»"></div>
-<div id="ozFields" class="fields" hidden><label for="ozId">Client-Id Ozon</label><input type="text" id="ozId" autocomplete="off" spellcheck="false" placeholder="Например, 123456"><label for="ozKey">Api-Key Ozon</label><input type="password" id="ozKey" autocomplete="off" spellcheck="false" placeholder="Вставьте ключ API"></div>
-<div class="keyhint" hidden><details class="howto"><summary>Где взять ключ (около минуты)</summary><div><p><b>Wildberries.</b> Личный кабинет → Профиль → Настройки → Доступ к API → создать токен. Категория «Вопросы и отзывы», тип доступа «Только чтение».</p><p><b>Ozon.</b> Личный кабинет продавца → Настройки → API-ключи → добавить ключ с доступом на чтение. Client-Id указан там же. Загрузка отзывов через API доступна при подписке Premium Plus.</p><p class="muted">Названия пунктов меню у маркетплейсов могут меняться.</p></div></details><p class="hint">Нет ключа под рукой? <button class="linkbtn" id="sampleBtn2" type="button">Посмотреть пример отчёта</button></p></div><div class="fields two" hidden><div><label for="liveFrom">Период с</label><input type="date" id="liveFrom"></div><div><label for="liveTo">по</label><input type="date" id="liveTo"></div></div>
-<div class="fields"><label for="liveBrand" id="brandLabel">Название бренда</label><input type="text" id="liveBrand" maxlength="80" placeholder="Название бренда, как на карточках Wildberries"></div>
-<button class="btn big" id="liveBtn" type="button">Получить отчёт</button>
-<div id="liveProgress" class="progress" hidden></div><div id="liveErr" class="error"></div><p class="alt">Нет доступа к кабинету? Пришлите ссылку на бренд или карточки: <a href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A3%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%BD%D0%B5%D1%82%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%B0%20%D0%BA%20API.%20%D0%A1%D1%81%D1%8B%D0%BB%D0%BA%D0%B8%20%D0%BD%D0%B0%20%D0%B1%D1%80%D0%B5%D0%BD%D0%B4%20%D0%B8%D0%BB%D0%B8%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B8%3A%20" target="_blank" rel="noopener">сделаем пилотный разбор вручную</a>.</p>
-<p class="privacy">🔒 Ключ используется один раз, чтобы загрузить отзывы, и не сохраняется на сервере. Создайте отдельный токен «только чтение» и удалите его после получения отчёта. Нажимая «Получить отчёт», вы подтверждаете, что ознакомились с <a href="#privacy" data-d="privacy">Политикой конфиденциальности</a> и не вводите персональные данные других людей.</p>
-</div>
-
-<details class="panel adv" id="advBlock"><summary>Для агентств и постоянной работы: ключи на сервере и коллекции товаров</summary><div class="panel"><div class="panelhead"><h2>1. Маркетплейсы</h2><span class="tag">Ключи хранятся на сервере</span></div><div id="connectors" class="empty">Загрузка…</div></div>
-
-<div class="panel"><div class="panelhead"><h2>2. Коллекция товаров</h2><span class="tag" id="collTag">—</span></div>
-<div class="rowline"><select id="collectionSelect" aria-label="Коллекция"></select><button class="btn secondary" id="deleteCollBtn" disabled>Удалить коллекцию</button></div>
-<div class="rowline"><input type="text" id="newCollName" maxlength="80" placeholder="Название новой коллекции, например «Осень 2026»"><button class="btn secondary" id="createCollBtn">Создать</button></div>
-<div class="subhead">Состав коллекции</div><div id="collProducts" class="empty">Выберите или создайте коллекцию.</div>
-<div class="subhead">Добавить товары</div>
-<div class="rowline"><select id="pickMp" aria-label="Площадка"><option value="">Все площадки</option><option value="wildberries">Wildberries</option><option value="ozon">Ozon</option></select><input type="text" id="pickQ" placeholder="Название, артикул или ID"><button class="btn secondary" id="pickSearchBtn">Найти</button></div>
-<div id="pickList" class="empty">Нажмите «Найти», чтобы показать загруженные товары.</div>
-<div class="rowline"><button class="btn secondary" id="addPickedBtn" disabled>Добавить выбранные в коллекцию</button></div></div>
-
-<section class="controls"><div class="sourcebox"><label>КОЛЛЕКЦИЯ</label><div id="ctlCollection" style="font-size:14px">Не выбрана</div></div><div class="sourcebox"><label>ПЕРИОД АНАЛИЗА</label><div class="dates"><input type="date" id="dateFrom" aria-label="С даты"><input type="date" id="dateTo" aria-label="По дату"></div></div><button class="btn" id="analyzeBtn">Сформировать отчёт</button></section>
-
-<p class="notice"><b>Откуда данные:</b> отзывы загружаются только через официальные API Wildberries и Ozon по ключам продавца, которые хранятся на сервере. Без подключения отчёт по реальным отзывам не формируется. Другие площадки (Яндекс Маркет, Lamoda, Мегамаркет и т. д.) подключаются загрузкой файла с отзывами в формате CSV или Excel: блок «Для агентств» ниже. Кнопка «Демо» показывает синтетические примеры для знакомства с интерфейсом — это не реальные отзывы.</p>
-
-</details>
-
-<details class="panel" id="importBlock"><summary>Дополнительно: импорт своего файла CSV / JSON</summary><div class="drop"><div style="font-size:22px">↥</div><div style="flex:1;min-width:0"><strong>Импорт отзывов</strong><small>CSV или JSON · до 12 МБ</small></div><input type="file" id="fileInput" accept=".csv,.json"></div></details>
-
-<div id="error" class="error"></div><section class="metrics" id="metrics"><div class="metric"><div class="label">Отзывы в выборке</div><div class="num">—</div><div class="sub">После анализа</div></div><div class="metric"><div class="label">Средняя оценка</div><div class="num">—</div><div class="sub">По оценённым отзывам</div></div><div class="metric"><div class="label">Позитивные</div><div class="num">—</div><div class="sub">Доля выборки</div></div><div class="metric"><div class="label">Негативные</div><div class="num">—</div><div class="sub">Доля выборки</div></div></section><div class="panel reviews-panel"><div class="panelhead"><h2>Отзывы в выборке</h2><span class="tag" id="reviewListTag">—</span></div><div id="allReviews" class="review-list"><div class="empty">Выберите коллекцию и нажмите «Сформировать отчёт».</div></div></div><section class="layout"><div><div class="panel"><div class="panelhead"><h2>Что уже хорошо / что проверить</h2><span class="tag">AI / эвристика</span></div><div id="summary" class="ai-summary">После анализа здесь появятся выводы.</div><div id="recommendations"></div></div><div class="panel"><div class="panelhead"><h2>Темы отзывов</h2><span class="tag" id="themeTag">—</span></div><div id="themes" class="empty">Появятся после формирования отчёта.</div></div></div><div><div class="panel"><div class="panelhead"><h2>Тональность</h2><span class="tag">Доля отзывов</span></div><div id="sentiment" class="empty">Нет данных</div></div><div class="panel"><div class="panelhead"><h2>Товары с сигналами</h2><span class="tag">По выборке</span></div><div id="products" class="empty">Нет данных</div></div><div class="panel"><div class="panelhead"><h2>Примеры отзывов</h2><span class="tag">Исходные тексты</span></div><div id="examples" class="examples empty">После анализа появятся примеры.</div></div><div class="panel"><div class="panelhead"><h2>Источники данных</h2><span class="tag">Статус</span></div><div id="sources" class="empty">Нет данных</div></div></div></section><div class="panel nextstep" id="nextStep" hidden><h2>Что делать с этим отчётом</h2><p>Начните с пунктов «Что исправить первым». Хотите такой отчёт по вашему бренду регулярно и с рекомендациями под ваши товары? Начнём с пилота.</p><div class="cta-row"><a class="btn" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B5%D0%BB%20%D0%BE%D1%82%D1%87%D1%91%D1%82%20WOS%20VoC.%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D1%80%D0%B5%D0%BD%D0%B4%D0%B0%3A%20" target="_blank" rel="noopener">Обсудить пилот в Telegram</a><a class="btn secondary" href="#contact">Другие способы связи</a></div></div></section>
-<section class="dsec" id="ds-reports"><div class="panel"><div class="panelhead"><h2>Мои разборы</h2><span class="tag">Сохранены в аккаунте</span></div><div id="dsRep" class="empty">Загрузка…</div></div></section>
-<section class="dsec" id="ds-account"><div class="panel"><div class="panelhead"><h2>Аккаунт</h2><span class="tag">Профиль</span></div><div id="dsAcc" class="empty">Загрузка…</div></div><div class="panel"><div class="panelhead"><h2>Баланс и оплата</h2><span class="tag">Оплата через Robokassa</span></div><p id="dsBalInfo"></p><div class="plans" id="dsPlans"></div><p class="planfoot">Оплата проходит на странице платёжного сервиса Robokassa. Чек самозанятого приходит на указанную почту, единицы зачисляются на аккаунт с этой почтой. Оплачивая, вы принимаете <a href="#oferta" data-d="oferta">Оферту</a> и <a href="#privacy" data-d="privacy">Политику конфиденциальности</a>.</p></div><p class="planfoot" style="margin-top:8px"><a href="#oferta" data-d="oferta">Публичная оферта</a> · <a href="#privacy" data-d="privacy">Политика конфиденциальности</a> · <a href="#cookie" data-d="cookie">Cookie</a></p></section>
-</div></div></div>
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<header class="top" id="hd"><div class="hbar"><a class="brand" href="#">WOSTECH</a><div class="top-right"><a class="btn top-cta" href="https://t.me/marat_ws" target="_blank" rel="noopener">Пилот для бренда</a><button class="bgb" id="bgb" type="button" aria-label="Меню" aria-expanded="false" aria-controls="drw"><span></span><span></span><span></span></button></div></div></header>
+<main><section id="tab-voc"><section class="hero"><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" alt="" decoding="async" fetchpriority="high"><div><span class="eyebrow">WOSTECH · WOS VoC</span><h1>Узнайте, почему покупатели <em>недовольны</em> вашими товарами</h1><div class="hr"></div><div class="row"><p>Узнайте, на что жалуются покупатели Wildberries и Ozon, за что хвалят и что исправить в первую очередь.</p><div class="acts"><a class="btn" href="/">Открыть WOS VoC</a><a class="btn secondary" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%20WOS%20VoC%20%D0%B4%D0%BB%D1%8F%20%D0%B1%D1%80%D0%B5%D0%BD%D0%B4%D0%B0%3A%20" target="_blank" rel="noopener">Обсудить пилот</a></div></div></div></section>
+<div class="backed"><span>Источники данных</span><b>Wildberries</b><b>Ozon</b><b>CSV</b><b>ИИ-агент</b></div>
+<section class="story" id="st1" style="--n:5"><div class="pin"><div class="box"><div class="fig"><div class="pn1 on"><div class="num">01</div><h3>Что исправить первым</h3><p>Выводы по выборке отзывов: AI или эвристика, с приоритетами правок.</p></div><div class="pn1"><div class="num">02</div><h3>Темы отзывов</h3><p>Повторяющиеся темы с долей отзывов: размер и посадка, ткань и пошив, цвет, доставка.</p></div><div class="pn1"><div class="num">03</div><h3>Тональность</h3><p>Доля позитивных, смешанных и негативных отзывов.</p></div><div class="pn1"><div class="num">04</div><h3>Товары с сигналами</h3><p>Какие позиции чаще вызывают вопросы и жалобы.</p></div><div class="pn1"><div class="num">05</div><h3>Примеры отзывов</h3><p>Исходные тексты покупателей, на которые можно опереться.</p></div></div></div><div class="side"><h2>Всё, что нужно, <em>на одной странице</em></h2><ol class="sl"><li><div class="t"><i>01</i><span>Что исправить первым</span></div><div class="d">Выводы по выборке отзывов: AI или эвристика, с приоритетами правок.</div></li><li><div class="t"><i>02</i><span>Темы отзывов</span></div><div class="d">Повторяющиеся темы с долей отзывов: размер и посадка, ткань и пошив, цвет, доставка.</div></li><li><div class="t"><i>03</i><span>Тональность</span></div><div class="d">Доля позитивных, смешанных и негативных отзывов.</div></li><li><div class="t"><i>04</i><span>Товары с сигналами</span></div><div class="d">Какие позиции чаще вызывают вопросы и жалобы.</div></li><li><div class="t"><i>05</i><span>Примеры отзывов</span></div><div class="d">Исходные тексты покупателей, на которые можно опереться.</div></li></ol></div></div></section>
+<section class="hero sm" id="tab-conversations"><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" alt="" loading="lazy" decoding="async"><div><span class="eyebrow">WOS VoC · Conversation intelligence</span><h1>Переписки и комментарии → решения</h1><div class="hr"></div><div class="row"><p>Анализ обращений помогает увидеть, что покупатели спрашивают, что им непонятно и какие темы повторяются. Для анализа частных переписок бренд должен иметь право передавать эти данные.</p><div class="acts"><a class="btn" href="https://maratandrejcenko8-ui.github.io/around-/" target="_blank" rel="noopener">Кейс Around ↗</a><a class="btn secondary" href="https://maratandrejcenko8-ui.github.io/report/" target="_blank" rel="noopener">Пример отчёта ↗</a></div></div></div></section>
+<section class="planwrap" id="tab-implementation"><div class="kick">Как мы работаем</div><h2 class="h">От источников к <em>решениям</em></h2><p class="plansub">Внедрение начинается с согласования задачи и доступных данных. Не нужно подключать все источники сразу.</p><div class="plans" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="plan"><div class="pn">01 · Задача</div><p>Выбираем категорию, товары и вопросы, на которые бренд хочет получить ответы.</p></div><div class="plan"><div class="pn">02 · Источники</div><p>Отзывы: публичные страницы, разрешённые API или выгрузки продавца. Переписки: согласованный экспорт или интеграция с доступным каналом.</p></div><div class="plan"><div class="pn">03 · Доступ</div><p>Бренд подтверждает право передавать данные. API-ключи передаются безопасно и хранятся на сервере.</p></div><div class="plan"><div class="pn">04 · Пилот</div><p>Проверяем качество данных, формируем первый отчёт и согласуем полезные выводы.</p></div><div class="plan"><div class="pn">05 · Регулярность</div><p>После пилота определяем частоту обновления, автоматизацию и формат работы.</p></div></div></section>
+<section class="planwrap" id="pricing"><div class="kick">Тарифы WOS VoC</div><h2 class="h">Платите за <em>разбор</em></h2><p class="plansub">Один разбор — одна единица на балансе аккаунта. Оплата и аккаунт — на основном сайте.</p><div class="plans"><div class="plan"><div class="pn">Один разбор</div><div class="pc">1 500 ₽</div><div class="sp"></div><a class="btn secondary" href="/">Перейти к оплате</a></div><div class="plan"><div class="pn">Пакет 10 разборов</div><div class="pc">10 000 ₽</div><div class="sp"></div><a class="btn secondary" href="/">Перейти к оплате</a></div><div class="plan hot"><div class="pn">10 разборов и подписка на 30 дней</div><div class="pc">12 000 ₽</div><div class="sp"></div><a class="btn" href="/">Перейти к оплате</a></div></div></section></section>
+<section id="tab-fit" ><section class="hero sm"><img src="https://wsrv.nl/?url=i.pinimg.com/originals/e9/da/39/e9da394afef85284bbfa2481fa5def20.jpg&w=1400&q=80&output=jpg" alt="" decoding="async" loading="lazy"><div><span class="eyebrow">WOSTECH · WOS Fit</span><h1>Подбор размера без перегрузки <em>фронтенда</em></h1><div class="hr"></div><div class="row"><p>Легковесный встраиваемый виджет подбора размера одежды для fashion e-commerce. Цель: меньше возвратов из-за размера и выше выкуп.</p><div class="acts"><a class="btn" href="https://maratandrejcenko8-ui.github.io/octave999/" target="_blank" rel="noopener">Посмотреть демо ↗</a><a class="btn secondary" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D1%82%D0%B8%D1%82%D1%8C%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%20WOS%20Fit%20%D0%BD%D0%B0%2030%20%D0%B4%D0%BD%D0%B5%D0%B9." target="_blank" rel="noopener">Запустить пилот на 30 дней</a></div></div></div></section>
+<div class="backed"><span>Ориентиры пилота</span><b>−15–25% возвратов</b><b>+8–12% выкуп</b><b>48 ч запуск</b><b>30 дней A/B</b></div>
+<div class="rtxs"><p class="rtx">Для e-commerce директоров, COO и основателей fashion-брендов на InSales, Tilda, Bitrix и Custom Headless.</p><div class="chips"><span>InSales</span><span>Tilda</span><span>Bitrix</span><span>Custom Headless</span></div></div>
+<section class="story" id="st4" style="--n:4"><div class="pin"><div class="box"><div class="fig" data-s="1">
+<div class="pn1 on"><div class="num">01</div><h3>Пресеты силуэтов</h3><p>Вместо ручной оцифровки 3000 SKU: 3–5 ключевых силуэтов (Oversize, Regular, Slim). В пилоте оцифровывается сетка топ-20 бестселлеров.</p></div>
+<div class="pn1"><div class="num">02</div><h3>Лёгкий скрипт</h3><p>Скрипт до 20 КБ подключается асинхронно: не блокирует рендеринг страницы и корзину. Интегрируется в карточку товара.</p></div>
+<div class="pn1"><div class="num">03</div><h3>Совместимость с Headless</h3><p>Скрипт не вмешивается в API бронирования остатков и чекаут. Он эмулирует клик по штатному селектору размера (Custom Event).</p></div>
+<div class="pn1"><div class="num">04</div><h3>Данные покупателя</h3><p>Рост и вес не связываются с cookies, IP, email или телефоном. Расчёт происходит локально в браузере покупателя.</p></div>
+</div></div><div class="side"><h2>Как устроен<br>WOS Fit</h2><ol class="sl">
+<li><div class="t"><i>01</i><span>Пресеты силуэтов</span></div><div class="d">3–5 ключевых силуэтов вместо ручной оцифровки 3000 SKU.</div></li>
+<li><div class="t"><i>02</i><span>Лёгкий скрипт</span></div><div class="d">До 20 КБ, асинхронное подключение, не блокирует рендеринг и корзину.</div></li>
+<li><div class="t"><i>03</i><span>Совместимость с Headless</span></div><div class="d">Эмулирует клик по штатному селектору размера, не трогает остатки и чекаут.</div></li>
+<li><div class="t"><i>04</i><span>Данные покупателя</span></div><div class="d">Расчёт локально в браузере, без связи с cookies, IP, email и телефоном.</div></li>
+</ol></div></div></section>
+<div class="ctas"><div class="ctac"><h3>Интерактивное демо</h3><p>Карточка товара с рабочей кнопкой подбора: вес 0–200 кг, рост и тип фигуры. Пример на Octave999.</p><a class="btn" href="https://maratandrejcenko8-ui.github.io/octave999/" target="_blank" rel="noopener">Посмотреть демо ↗</a></div><a class="ctac dk" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D1%82%D0%B8%D1%82%D1%8C%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%20WOS%20Fit%20%D0%BD%D0%B0%2030%20%D0%B4%D0%BD%D0%B5%D0%B9." target="_blank" rel="noopener"><h3>Запустить пилот на 30 дней</h3><span class="go">→</span></a></div>
+<section class="planwrap" id="fit-security"><div class="kick">Безопасность</div><h2 class="h">152-ФЗ и <em>Headless</em></h2><p class="plansub">Блоки для юристов и IT-директора бренда.</p>
+<div class="plans" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="plan"><div class="pn">Для юристов · 152-ФЗ и Роскомнадзор</div><ul class="pf"><li>Отсутствие сбора и передачи персональных данных</li><li>Рост и вес не связываются с cookies, IP, email или телефоном</li><li>Расчёт происходит локально в браузере клиента</li><li>Дисклеймер о рекомендательном характере инструмента и ограничение ответственности в публичной оферте</li></ul></div>
+<div class="plan"><div class="pn">Для IT-директора · Headless</div><ul class="pf"><li>Асинхронное подключение, скрипт до 20 КБ</li><li>Не блокирует рендеринг DOM и корзину</li><li>Не вмешивается в API бронирования остатков и чекаут</li><li>Эмулирует клик по штатному селектору размера (Custom Event)</li></ul></div></div></section>
+<section class="planwrap" id="fit-pricing"><div class="kick">Тарифы WOS Fit</div><h2 class="h">Пилот, затем <em>подписка</em></h2><p class="plansub">Прозрачный переход: пилот 12 000 ₽, затем ежемесячная подписка от 9 000 ₽.</p>
+<div class="plans" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="plan hot"><span class="badge">Этап 1</span><div class="pn">Быстрый пилот</div><div class="pc">12 000 ₽<small>под ключ</small></div><p class="per">Внедрение за 48 часов</p><ul class="pf"><li>Оцифровка сетки топ-20 бестселлеров по 3–5 ключевым силуэтам (Oversize, Regular, Slim)</li><li>Интеграция скрипта (18 КБ) в карточку товара</li><li>30 дней A/B-тестирования конверсии и процента возвратов</li></ul><div class="sp"></div><a class="btn" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D1%82%D0%B8%D1%82%D1%8C%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%20WOS%20Fit%20%D0%BD%D0%B0%2030%20%D0%B4%D0%BD%D0%B5%D0%B9." target="_blank" rel="noopener">Запустить пилот на 30 дней</a></div>
+<div class="plan"><div class="pn">Этап 2 · Подписка</div><div class="pc">от 9 000 ₽<small>/ мес</small></div><p class="per">Ежемесячная подписка</p><ul class="pf"><li>Поддержка новых дропов и автоматическая привязка силуэтов</li><li>Мониторинг стабильности и совместимости с обновлениями CMS</li><li>Ежемесячный аналитический отчёт: какие размеры запрашивают чаще всего, где в лекалах перекос</li></ul><div class="sp"></div><a class="btn secondary" href="https://t.me/marat_ws?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%BF%D0%BE%D0%B4%D0%BF%D0%B8%D1%81%D0%BA%D0%B0%20WOS%20Fit." target="_blank" rel="noopener">Обсудить подписку</a></div></div>
+<p class="planfoot">Оплачивая, вы принимаете <a href="#oferta" data-d="oferta">Оферту</a> и <a href="#privacy" data-d="privacy">Политику конфиденциальности</a>.</p></section></section>
+</main><footer class="foot" id="contact"><div class="ft"><div><h2>WOSTECH</h2><p>WOS VoC — аналитика покупательского опыта. WOS Fit — подбор размера.</p></div><nav class="fl"><a href="mailto:maratandrejcenko8@mail.ru">Почта · maratandrejcenko8@mail.ru</a><a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram · @marat_ws</a><a href="https://www.instagram.com/maratu522/" target="_blank" rel="noopener">Instagram · @maratu522</a><a href="https://maratandrejcenko8-ui.github.io/around-/" target="_blank" rel="noopener">Кейс Around</a><a href="https://maratandrejcenko8-ui.github.io/report/" target="_blank" rel="noopener">Пример отчёта</a><a href="https://maratandrejcenko8-ui.github.io/octave999/" target="_blank" rel="noopener">Демо WOS Fit (Octave999)</a></nav></div><hr class="fd"><div class="fb"><span class="wmk">WOSTECH</span><div class="fm"><a href="#privacy" data-d="privacy">Политика</a><a href="#oferta" data-d="oferta">Оферта</a><a href="#cookie" data-d="cookie">Cookie</a><span>© WOSTECH</span></div><small class="lgf">Исполнитель: <mark>[ФИО]</mark>, самозанятый, ИНН 251114225462 · Сервис независим и не связан с Wildberries и Ozon.</small></div></footer><div class="drwb" id="drwb"></div><aside class="drw" id="drw" aria-label="Меню" aria-hidden="true">
+<button class="acc" type="button" aria-expanded="false" aria-controls="sub-voc">WOS VoC<i></i></button><div class="sub" id="sub-voc"><div><a href="#tab-voc">Отчёт по отзывам</a><a href="#tab-conversations">Анализ переписок</a><a href="#tab-implementation">Как мы работаем</a><a href="#pricing">Тарифы</a><a href="/">Открыть сервис и аккаунт</a></div></div>
+<button class="acc" type="button" aria-expanded="false" aria-controls="sub-fit">WOS Fit<i></i></button><div class="sub" id="sub-fit"><div><a href="#tab-fit">О продукте</a><a href="https://maratandrejcenko8-ui.github.io/octave999/" target="_blank" rel="noopener">Демо Octave999 ↗</a><a href="#fit-security">152-ФЗ и Headless</a><a href="#fit-pricing">Тарифы</a></div></div>
+<button class="acc" type="button" aria-expanded="false" aria-controls="sub-docs">Документы<i></i></button><div class="sub" id="sub-docs"><div><a href="#oferta" data-d="oferta">Оферта</a><a href="#privacy" data-d="privacy">Политика конфиденциальности</a><a href="#cookie" data-d="cookie">Cookie</a></div></div>
+<a class="top1" href="#info" data-d="info">Контакты</a></aside>
 <div class="lgm" id="lgm" hidden role="dialog" aria-modal="true"><div class="lgb"><button class="lgx" type="button" aria-label="Закрыть">×</button><div id="lgd"></div></div></div>
-<div id="lgc" role="dialog" aria-label="Cookie"><p>Сайт использует только необходимое хранение в браузере. Аналитику и рекламные cookie мы не включаем без вашего согласия. Подробнее: <a href="#cookie" data-d="cookie">Cookie</a>.</p><button class="m" data-c="ok" type="button">Понятно</button><button data-c="no" type="button">Отклонить аналитику</button></div>
-<template id="t-privacy"><h2>Политика конфиденциальности</h2><p>Редакция от 15 декабря 2026 года. Сайт ведёт физическое лицо <mark data-s="fio">[ФИО]</mark>, ИНН <mark data-s="inn">[ИНН]</mark>, плательщик налога на профессиональный доход (оператор). Связь: <a data-mail href="mailto:">e-mail</a>, Telegram @marat_ws.</p>
+<div id="lgc" role="dialog" aria-label="Cookie"><p>Сайт не использует аналитические и рекламные cookie. Подробнее: <a href="#cookie" data-d="cookie">Cookie</a>.</p><button type="button">Понятно</button></div>
+<template id="t-oferta"><h2>Публичная оферта</h2><p>Редакция от 20 декабря 2026 года. Исполнитель: <mark>[ФИО]</mark>, самозанятый, ИНН 251114225462. Связь: <a href="mailto:maratandrejcenko8@mail.ru">maratandrejcenko8@mail.ru</a>, Telegram @marat_ws.</p>
+<h3>1. Предмет</h3><p>WOSTECH объединяет два подразделения: WOS VoC (аналитика отзывов и обращений покупателей) и WOS Fit (виджет подбора размера одежды). Условия заказа услуг согласуются при обращении и фиксируются в переписке или счёте.</p>
+<h3>2. WOS VoC</h3><p>Услуга — отчёт по отзывам: темы, тональность, товары с сигналами и приоритеты правок. Выводы строятся по доступной выборке и зависят от её полноты. Стоимость и порядок оплаты разборов указаны на основном сайте.</p>
+<h3>3. WOS Fit</h3><p><b>Пилот:</b> 12 000 ₽ под ключ, срок внедрения 48 часов: оцифровка сетки топ-20 бестселлеров по 3–5 ключевым силуэтам, интеграция скрипта в карточку товара, 30 дней A/B-тестирования конверсии и процента возвратов.</p><p><b>Подписка:</b> от 9 000 ₽ в месяц: поддержка новых дропов и привязка силуэтов, мониторинг стабильности и совместимости с обновлениями CMS, ежемесячный аналитический отчёт.</p><p>Порядок оплаты услуг WOS Fit согласуется сторонами при заказе.</p>
+<h3>4. Рекомендательный характер и ответственность</h3><p>Подбор размера WOS Fit носит справочный характер: окончательное решение о размере и покупке принимает покупатель. Исполнитель не отвечает за несовпадение рекомендованного размера с индивидуальными ожиданиями покупателя. Показатели снижения возвратов и роста выкупа являются ориентирами и не гарантируются.</p>
+<h3>5. Данные заказчика</h3><p>Заказчик подтверждает право передавать данные, необходимые для работы (отзывы, переписки, размерные сетки). Сервис независим и не связан с Wildberries и Ozon.</p></template><template id="t-privacy"><h2>Политика конфиденциальности</h2><p>Редакция от 20 декабря 2026 года. Оператор: <mark>[ФИО]</mark>, ИНН 251114225462, <a href="mailto:maratandrejcenko8@mail.ru">maratandrejcenko8@mail.ru</a>.</p>
 <table><tr><th>Данные</th><th>Зачем</th><th>Где и сколько хранятся</th></tr>
-<tr><td>Адрес электронной почты, дата согласия и версия политики (при создании аккаунта)</td><td>Вход в аккаунт, связь по аккаунту</td><td>В базе данных аккаунтов на территории РФ, пока вы не удалите аккаунт</td></tr>
-<tr><td>Telegram ID, имя и @username профиля, дата согласия и версия политики (если вы входите через Telegram)</td><td>Вход в аккаунт, отправка кода ботом</td><td>В базе данных аккаунтов на территории РФ, пока вы не удалите аккаунт</td></tr>
-<tr><td>Сохранённые разборы и баланс единиц</td><td>Показать вам ваши отчёты и остаток</td><td>В той же базе, до удаления аккаунта</td></tr>
-<tr><td>Код входа (из письма или от Telegram-бота)</td><td>Подтвердить, что почта ваша</td><td>Хранится только в виде хэша, 10 минут</td></tr>
-<tr><td>Имя, почта и (по желанию) Telegram из формы оплаты</td><td>Выставить ссылку на оплату, зачислить единицы, выдать чек</td><td>Передаются платёжному сервису Robokassa, который формирует страницу оплаты и принимает платёж. Данные банковской карты вводятся на странице платёжного сервиса и оператору не передаются. Если оплата на сайте временно недоступна, вы сами отправляете эти данные оператору в Telegram. У оператора — на время расчётов и в учёте, который требует закон</td></tr>
-<tr><td>Cookie входа wos_session</td><td>Оставаться в аккаунте</td><td>В вашем браузере до 30 дней или до выхода</td></tr>
-<tr><td>IP-адрес и журналы сервера</td><td>Работа и защита сайта, лимит запусков</td><td>У хостинг-провайдера; в памяти сервиса до часа</td></tr>
-<tr><td>Название бренда, период и другие данные формы</td><td>Сформировать отчёт</td><td>В памяти на время задачи (до 30 минут), затем удаляются; в аккаунте остаётся сохранённый отчёт</td></tr>
-<tr><td>Ключ API маркетплейса, если вставлен</td><td>Один раз загрузить отзывы кабинета</td><td>Только в памяти на время отчёта; не сохраняется и не пишется в журналы</td></tr>
-<tr><td>Файл отзывов, если вы его загрузили</td><td>Построить отчёт</td><td>Обрабатывается в памяти, после отчёта не хранится</td></tr>
+<tr><td>Данные этой страницы</td><td>Страница не содержит форм и не собирает персональные данные</td><td>Не хранятся</td></tr>
+<tr><td>IP-адрес при загрузке шрифтов Google Fonts</td><td>Показать сайт с нужным шрифтом</td><td>Получает Google по своим правилам</td></tr>
 <tr><td>Сообщение, которое вы пишете в Telegram или на почту</td><td>Ответить вам</td><td>В Telegram и почте оператора, пока идёт общение</td></tr>
-<tr><td>Ваш IP при загрузке шрифтов Google Fonts</td><td>Показать сайт с нужным шрифтом</td><td>Получает Google (США) по правилам Google</td></tr>
-<tr><td>Выбор по cookie</td><td>Запомнить выбор</td><td>В вашем браузере</td></tr></table>
-<p>Почту или данные Telegram-профиля мы используем только для кода входа и связи по аккаунту. Рекламные и новостные письма без вашего отдельного согласия не отправляются. Форма оплаты собирает только имя, почту и по желанию Telegram, и только после вашей галочки согласия. Рекламной рассылки нет.</p>
-<p><b>Основания.</b> Ваше согласие (галочка при входе), выполнение вашего запроса, защита сайта от злоупотреблений.</p>
-<p><b>Кому передаётся.</b> Хостинг-провайдеру сайта; платёжному сервису Robokassa (для приёма оплаты); почтовому сервису, через который отправляются письма с кодом; Telegram, через которого бот присылает код входа; сервису искусственного интеллекта — только название бренда и тексты открытых отзывов без имён авторов и без вашей почты; Google (шрифты); Telegram, если вы пишете сами. Часть сервисов находится за пределами России. Не вводите персональные данные других людей.</p>
-<p><b>Ваши права.</b> Вы можете в любой момент удалить аккаунт кнопкой «Удалить аккаунт и данные» в разделе «Аккаунт»: почта или данные Telegram, разборы и баланс удаляются без возможности восстановления. Вы также можете узнать, какие данные о вас есть, потребовать их исправления и отозвать согласие, написав оператору; ответ — в срок, установленный законом. Вы вправе обратиться в Роскомнадзор.</p>
-<p><b>Защита.</b> HTTPS, вход по одноразовому коду без пароля, коды и сессии хранятся в виде хэшей, ограничение числа попыток, секретные ключи не пишутся в журналы. <b>Изменения.</b> Новая редакция действует с момента публикации; при существенных изменениях мы запросим согласие заново.</p></template>
-<template id="t-info"><h2>Контакты и документы</h2>
-<h3>Контакты</h3><p><a href="mailto:maratandrejcenko8@mail.ru">Почта · maratandrejcenko8@mail.ru</a><br><a href="https://t.me/marat_ws" target="_blank" rel="noopener">Telegram · @marat_ws</a><br><a href="https://www.instagram.com/maratu522/" target="_blank" rel="noopener">Instagram · @maratu522</a></p>
-<h3>Документы</h3><p><a href="#oferta" data-d="oferta">Публичная оферта</a><br><a href="#privacy" data-d="privacy">Политика конфиденциальности</a><br><a href="#cookie" data-d="cookie">Cookie</a></p>
-<h3>О проекте</h3><p><a href="#tab-implementation" data-go>Как мы работаем</a><br><a href="https://maratandrejcenko8-ui.github.io/around-/" target="_blank" rel="noopener">Кейс Around</a><br><a href="https://maratandrejcenko8-ui.github.io/report/" target="_blank" rel="noopener">Пример отчёта</a></p>
-<p style="color:#5b6b63;font-size:13px">WOS Customer Intelligence. Исполнитель: <mark data-s="fio">[ФИО]</mark>, самозанятый, ИНН <mark data-s="inn">[ИНН]</mark>. Сервис независимый и не связан с Wildberries и Ozon.</p></template>
-<template id="t-cookie"><h2>Cookie</h2><p>Сайт использует только необходимое хранение в браузере: ваш выбор в баннере и, если вы вошли в аккаунт, cookie wos_session (хранится до 30 дней или до выхода; защищён от чтения скриптами). Аналитические и рекламные cookie не включены и не будут включены без вашего согласия. Отклонить аналитику можно в баннере или удалить данные в настройках браузера.</p><p><a data-r>Изменить выбор</a></p></template>
-<template id="t-oferta"><h2>Публичная оферта</h2><p>Предложение заключить договор на условиях ниже. Принять оферту можно, оплатив любой из планов (один разбор, пакет 10 разборов или «Максимум») через платёжный сервис Robokassa либо поставив галочку согласия в форме оплаты на сайте. Пилот и обучение оформляются отдельным счётом или договором.</p>
-<h3>1. Стороны</h3><p>Исполнитель: <mark data-s="fio">[ФИО]</mark>, самозанятый, ИНН <mark data-s="inn">[ИНН]</mark>. Заказчик — юридическое лицо, ИП или самозанятый, заказывающий разборы для предпринимательской деятельности.</p>
-<h3>2. Предмет</h3><p>Разбор — отчёт об отзывах покупателей бренда на маркетплейсах: темы, их доля в процентах, примеры цитат, рекомендации. Одна единица — один разбор одного бренда; единицы действуют 12 месяцев с даты оплаты. Подписка плана «Максимум» даёт право на создание до 2 разборов в сутки (сутки считаются по московскому времени) в течение 30 дней с даты оплаты; разборы по подписке не относятся к единицам баланса и не накапливаются.</p>
-<h3>3. Цены</h3><table><tr><th>План</th><th>Что входит</th><th>Цена</th></tr><tr><td>Один разбор</td><td>1 единица</td><td>1 500 ₽</td></tr><tr><td>Пакет 10 разборов</td><td>10 единиц</td><td>10 000 ₽</td></tr><tr><td>Максимум</td><td>10 единиц и подписка на 30 дней: до 2 разборов в сутки</td><td>12 000 ₽</td></tr></table><p>Подписка в плане «Максимум» действует 30 дней с даты оплаты, не продлевается автоматически; разборы по подписке не накапливаются и не переносятся на следующие сутки. НДС не облагается. Изменение цен не влияет на оплаченные планы.</p>
-<h3>4. Порядок оплаты и зачисления</h3><p>Заказчик выбирает план в блоке «Тарифы» или в разделе «Баланс и оплата» панели управления, указывает имя и почту в форме оплаты, соглашается с офертой и переходит на страницу оплаты платёжного сервиса Robokassa. Оплата принимается теми способами, которые доступны на странице платёжного сервиса (например, банковской картой или через СБП). Данные банковской карты вводятся на странице платёжного сервиса и Исполнителю не передаются. Если оплата на сайте временно недоступна, Исполнитель присылает ссылку на оплату после сообщения Заказчика в Telegram.</p><p>Чек формируется через «Мой налог» и направляется на указанную Заказчиком почту. После подтверждения оплаты платёжным сервисом Исполнитель (или сервис автоматически) зачисляет единицы на аккаунт Заказчика с той же почтой; остаток виден в разделе «Баланс и оплата» панели управления. Единица списывается, когда отчёт сформирован и показан. Если отчёт не получен из-за ошибки сервиса, единица не списывается или возвращается.</p>
-<h3>5. Ограничения</h3><p>Отчёт строится по открытым источникам и данным Заказчика; выборка может быть неполной, проценты относятся к найденной выборке. Исполнитель не гарантирует рост продаж, рейтинга или позиции в выдаче и не связан с Wildberries и Ozon. Заказчик не загружает персональные данные других людей.</p>
-<h3>6. Возврат</h3><p>Неиспользованные единицы можно вернуть в течение 14 дней после оплаты по письменной заявке, тем же способом и за вычетом комиссии платёжного сервиса, если она удерживается. Если начато использование подписки из плана «Максимум», возвращается только стоимость неиспользованных единиц по цене пакета 10 разборов (1 000 ₽ за единицу). Использованные единицы и использованные разборы по подписке не возвращаются, кроме случая ошибки сервиса.</p>
-<h3>7. Ответственность и претензии</h3><p>Ответственность Исполнителя ограничена стоимостью оплаченного плана. Претензии: <a data-mail href="mailto:">e-mail</a> или Telegram @marat_ws; ответ в течение 10 рабочих дней. Споры решаются по законодательству РФ.</p>
-<h3>8. Права</h3><p>Полученный отчёт можно использовать внутри компании и показывать клиентам. Сайт, дизайн и алгоритм остаются за Исполнителем.</p></template>
-<script>
-let currentRows=[];let latest=null;let collections=[];let currentCollectionId=0;let currentCollection=null;let picked=new Set();let accessKey='';
-try{accessKey=sessionStorage.getItem('wos_key')||''}catch(e){}
-const $=id=>document.getElementById(id);
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function pct(n){return `${n||0}%`}
-function setErr(s=''){$('error').textContent=s}
-const MP_NAMES={wildberries:'Wildberries',ozon:'Ozon',open_wb:'Wildberries (открытые отзывы)',open_web:'Открытые сайты (ИИ-агент)'};
-async function getJson(url,opts={}){
-  opts.headers=Object.assign({},opts.headers||{});
-  if(accessKey)opts.headers['X-Access-Key']=accessKey;
-  const r=await fetch(url,opts);
-  if(r.status===401){
-    const k=prompt('Введите ключ доступа к WOS VoC');
-    if(k){accessKey=k;try{sessionStorage.setItem('wos_key',k)}catch(e){}return getJson(url,opts)}
-    throw new Error('Нужен ключ доступа.');
-  }
-  let data={};try{data=await r.json()}catch(e){}
-  if(!r.ok){
-    const d=data.detail;
-    throw new Error(typeof d==='string'?d:(Array.isArray(d)?'Проверьте введённые данные.':'Ошибка запроса ('+r.status+')'));
-  }
-  return data;
-}
-function postJson(url,body){return getJson(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})}
-function today(offsetDays=0){const d=new Date();d.setDate(d.getDate()+offsetDays);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
-
-/* ---------- 1. Маркетплейсы ---------- */
-async function loadStatus(){
-  try{
-    const s=await getJson('/api/status');
-    renderConnectors(s.connectors||{});
-    $('status').hidden=false;$('status').classList.add('ok');$('status').textContent='Сервер готов';
-  }catch(e){
-    $('connectors').innerHTML='<div class="empty">Не удалось получить статус сервера.</div>';
-    $('status').hidden=true;
-  }
-}
-function renderConnectors(c){
-  $('connectors').innerHTML=Object.entries(c).map(([mp,x])=>{
-    let state;
-    if(x.status==='not_configured')state=`<span class="state-off">Не подключено</span> · ${esc(x.hint||'ключ не задан на сервере')}`;
-    else if(x.status==='synced')state=`<span class="state-on">Подключено</span> · товаров загружено: ${x.products}${x.last_sync?' · обновлено '+esc(String(x.last_sync).slice(0,10)):''}`;
-    else state='<span class="state-on">Ключ задан</span> · товары ещё не загружены';
-    const btn=x.configured?`<button class="btn secondary nowrap" data-sync="${esc(mp)}">${x.products?'Обновить товары':'Загрузить товары'}</button>`:'<button class="btn secondary nowrap" disabled>Недоступно</button>';
-    return `<div class="productrow"><div>${esc(x.label||MP_NAMES[mp]||mp)}<small>${state}</small></div>${btn}</div>`;
-  }).join('');
-}
-$('connectors').addEventListener('click',async ev=>{
-  const b=ev.target.closest('[data-sync]');if(!b)return;
-  const mp=b.dataset.sync;setErr('');b.disabled=true;const old=b.textContent;b.textContent='Загружаем…';
-  try{const r=await postJson('/api/marketplaces/'+mp+'/sync-products');setErr('');await loadStatus();$('pickMp').value=mp;await searchProducts()}
-  catch(e){setErr(e.message);b.textContent=old;b.disabled=false}
-});
-
-/* ---------- 2. Коллекции ---------- */
-async function loadCollections(selectId){
-  try{
-    const d=await getJson('/api/collections');collections=d.items||[];
-    if(selectId!==undefined)currentCollectionId=selectId;
-    const exists=collections.some(c=>c.id===currentCollectionId);if(!exists)currentCollectionId=0;
-    $('collectionSelect').innerHTML='<option value="0">— выберите коллекцию —</option>'+collections.map(c=>`<option value="${c.id}"${c.id===currentCollectionId?' selected':''}>${esc(c.name)} (${c.products_count})</option>`).join('');
-    await loadCollectionDetails();
-  }catch(e){setErr(e.message)}
-}
-async function loadCollectionDetails(){
-  $('deleteCollBtn').disabled=!currentCollectionId;
-  if(!currentCollectionId){currentCollection=null;$('collTag').textContent=collections.length?collections.length+' коллекций':'нет коллекций';$('collProducts').innerHTML='<div class="empty">Выберите или создайте коллекцию.</div>';$('ctlCollection').textContent='Не выбрана';updatePickButton();return}
-  try{
-    currentCollection=await getJson('/api/collections/'+currentCollectionId);
-    const ps=currentCollection.products||[];
-    $('collTag').textContent=ps.length+' товаров';
-    $('ctlCollection').textContent=currentCollection.name+' · '+ps.length+' товаров';
-    $('collProducts').innerHTML=ps.map(p=>`<div class="productrow"><div>${esc(p.name)}<small>${esc(MP_NAMES[p.marketplace]||p.marketplace)}${p.article?' · арт. '+esc(p.article):''}</small></div><button class="linkbtn" data-remove="${p.id}">Убрать</button></div>`).join('')||'<div class="empty">Коллекция пока пустая. Добавьте товары ниже.</div>';
-    updatePickButton();
-  }catch(e){setErr(e.message)}
-}
-$('collectionSelect').addEventListener('change',()=>{currentCollectionId=Number($('collectionSelect').value)||0;picked.clear();loadCollectionDetails().then(()=>{if($('pickList').dataset.loaded)searchProducts()})});
-$('createCollBtn').addEventListener('click',async()=>{
-  const name=$('newCollName').value.trim();if(!name){setErr('Введите название коллекции.');return}
-  setErr('');$('createCollBtn').disabled=true;
-  try{const c=await postJson('/api/collections',{name});$('newCollName').value='';picked.clear();await loadCollections(c.id)}
-  catch(e){setErr(e.message)}finally{$('createCollBtn').disabled=false}
-});
-$('deleteCollBtn').addEventListener('click',async()=>{
-  if(!currentCollectionId||!confirm('Удалить коллекцию «'+(currentCollection?currentCollection.name:'')+'»? Товары и сохранённые отзывы останутся.'))return;
-  setErr('');try{await getJson('/api/collections/'+currentCollectionId,{method:'DELETE'});picked.clear();await loadCollections(0)}catch(e){setErr(e.message)}
-});
-$('collProducts').addEventListener('click',async ev=>{
-  const b=ev.target.closest('[data-remove]');if(!b||!currentCollectionId)return;
-  setErr('');try{await getJson('/api/collections/'+currentCollectionId+'/products/'+b.dataset.remove,{method:'DELETE'});await loadCollections(currentCollectionId);if($('pickList').dataset.loaded)searchProducts()}catch(e){setErr(e.message)}
-});
-
-/* ---------- выбор товаров ---------- */
-function updatePickButton(){const n=picked.size;$('addPickedBtn').disabled=!(currentCollectionId&&n);$('addPickedBtn').textContent=n?`Добавить выбранные (${n}) в коллекцию`:'Добавить выбранные в коллекцию'}
-async function searchProducts(){
-  setErr('');$('pickSearchBtn').disabled=true;
-  try{
-    const q=new URLSearchParams({marketplace:$('pickMp').value,q:$('pickQ').value.trim(),collection_id:String(currentCollectionId||0),limit:'50'});
-    const d=await getJson('/api/products?'+q.toString());
-    $('pickList').dataset.loaded='1';
-    if(!d.items.length){$('pickList').innerHTML='<div class="empty">'+(d.total===0&&!$('pickQ').value.trim()?'Каталог пуст. Подключите маркетплейс и нажмите «Загрузить товары».':'Ничего не найдено.')+'</div>';return}
-    $('pickList').innerHTML=d.items.map(p=>`<label class="pick${p.in_collection?' in':''}"><input type="checkbox" data-pick="${p.id}"${p.in_collection?' checked disabled':''}${picked.has(p.id)?' checked':''}><span>${esc(p.name)}<small>${esc(MP_NAMES[p.marketplace]||p.marketplace)}${p.article?' · арт. '+esc(p.article):''}${p.in_collection?' · уже в коллекции':''}</small></span></label>`).join('')+(d.total>d.items.length?`<div class="empty" style="padding-top:10px">Показано ${d.items.length} из ${d.total}. Уточните поиск.</div>`:'');
-  }catch(e){setErr(e.message)}finally{$('pickSearchBtn').disabled=false}
-}
-$('pickSearchBtn').addEventListener('click',searchProducts);
-$('pickQ').addEventListener('keydown',ev=>{if(ev.key==='Enter')searchProducts()});
-$('pickList').addEventListener('change',ev=>{const c=ev.target.closest('[data-pick]');if(!c)return;const id=Number(c.dataset.pick);if(c.checked)picked.add(id);else picked.delete(id);updatePickButton()});
-$('addPickedBtn').addEventListener('click',async()=>{
-  if(!currentCollectionId||!picked.size)return;setErr('');$('addPickedBtn').disabled=true;
-  try{await postJson('/api/collections/'+currentCollectionId+'/products',{product_ids:Array.from(picked)});picked.clear();await loadCollections(currentCollectionId);await searchProducts()}
-  catch(e){setErr(e.message)}finally{updatePickButton()}
-});
-
-/* ---------- Отчёт ---------- */
-async function analyzeCollection(){
-  if(!currentCollectionId){setErr('Сначала выберите или создайте коллекцию и добавьте в неё товары.');return}
-  if(!$('dateFrom').value||!$('dateTo').value){setErr('Укажите период анализа.');return}
-  setErr('');$('analyzeBtn').disabled=true;$('analyzeBtn').textContent='Загружаем отзывы…';
-  try{
-    const d=await postJson('/api/collections/'+currentCollectionId+'/analyze',{date_from:$('dateFrom').value,date_to:$('dateTo').value,use_ai:true,refresh:true});
-    currentRows=d.rows||[];render(d);
-    if(d.fetch_errors&&d.fetch_errors.length)setErr('Часть данных не обновилась:\n'+d.fetch_errors.join('\n')+'\nПоказаны ранее сохранённые отзывы.');
-  }catch(e){setErr(e.message)}
-  finally{$('analyzeBtn').disabled=false;$('analyzeBtn').textContent='Сформировать отчёт'}
-}
-async function loadSample(){setErr('');$('sampleBtn').disabled=true;const b2=$('sampleBtn2');if(b2)b2.disabled=true;let d;try{d=await getJson('/api/sample');if(!d||!d.rows)throw new Error('empty')}catch(e){d=OFFLINE_SAMPLE}try{if(window.openDash)openDash('new');currentRows=d.rows;render(d);setTimeout(function(){$('metrics').scrollIntoView({behavior:'smooth',block:'start'})},80)}catch(e){setErr(e.message)}finally{$('sampleBtn').disabled=false;if(b2)b2.disabled=false}}
-async function importFile(){const f=$('fileInput').files[0];if(!f){setErr('Сначала выберите CSV или JSON-файл.');return}setErr('');try{const fd=new FormData();fd.append('file',f);const d=await getJson('/api/import',{method:'POST',body:fd});currentRows=d.rows;d.origin='import';render(d)}catch(e){setErr(e.message)}finally{$('fileInput').value=''}}
-
-function originLabel(d){if(d.demo)return 'ДЕМО: синтетические примеры';if(d.origin==='live')return 'Ваш кабинет (API)';if(d.origin==='open')return 'Открытые источники (без ключа)';if(d.origin==='marketplace_api')return 'API маркетплейсов';if(d.origin==='saved')return 'Сохранённые отзывы';if(d.origin==='import')return 'Импорт файла';return 'Источник не указан'}
-function render(d){const ns=$('nextStep');if(ns)ns.hidden=false;latest=d;currentRows=d.rows||currentRows;const s=d.sentiment||{};
-$('metrics').innerHTML=`<div class="metric"><div class="label">Отзывы в выборке</div><div class="num">${d.total}</div><div class="sub">${esc(originLabel(d))}</div></div><div class="metric"><div class="label">Средняя оценка</div><div class="num">${d.avg_rating??'—'}</div><div class="sub">По ${d.rated_count||0} оценкам</div></div><div class="metric"><div class="label">Позитивные</div><div class="num">${pct(s.positive_pct)}</div><div class="sub">${s.positive||0} отзывов</div></div><div class="metric"><div class="label">Негативные</div><div class="num">${pct(s.negative_pct)}</div><div class="sub">${s.negative||0} отзывов</div></div>`;
-const reviewRows=d.rows||currentRows||[];const shown=reviewRows.length,all=d.rows_total||shown;$('reviewListTag').textContent=all>shown?`${shown} из ${all} отзывов`:`${shown} отзывов`;
-$('allReviews').innerHTML=reviewRows.map(r=>{const n=Math.max(0,Math.min(5,Math.round(Number(r.rating)||0)));return `<article class="review-card"><div class="review-card-top"><span>${esc(r.source||'Источник не указан')}${r.date?' · '+esc(r.date):''}</span><span class="review-rating">${r.rating?('★'.repeat(n)+'☆'.repeat(5-n)):'Оценка не указана'}</span></div><div class="review-product">${esc(r.product||'Товар не указан')}</div><p class="review-text">${esc(r.text||'')}</p>${(r.is_demo||String(r.source||'').includes('ДЕМО'))?'<span class="demo-label">СИНТЕТИЧЕСКИЙ ДЕМО-ПРИМЕР</span>':''}</article>`}).join('')||'<div class="empty">Нет отзывов для отображения.</div>';
-$('themeTag').textContent=`${(d.themes||[]).length} тем`;
-$('themes').innerHTML=(d.themes||[]).map(t=>`<div class="theme"><div class="themehead"><span>${esc(t.name)}</span><span>${t.count} · ${t.percent}%</span></div><div class="bar"><i style="width:${Math.min(100,t.percent)}%"></i></div></div>`).join('')||'<div class="empty">Темы не найдены.</div>';
-$('sentiment').innerHTML=[['Позитивные',s.positive_pct,'positive'],['Негативные',s.negative_pct,'negative'],['Смешанные / нейтральные',s.mixed_pct,'mixed']].map(([n,p,c])=>`<div class="sentrow ${c}"><span>${n}</span><div class="bar"><i style="width:${p||0}%"></i></div><b>${p||0}%</b></div>`).join('');
-$('products').innerHTML=(d.products||[]).map(p=>`<div class="productrow"><div>${esc(p.name)}<small>Частый сигнал: ${esc(p.top_issue)}${p.reviews?' · отзывов: '+p.reviews:''}${p.avg_rating?' · ср. '+p.avg_rating:''}${p.repeated?' · повторяется':''}</small></div><span class="count">${p.mentions}</span></div>`).join('')||'<div class="empty">Нет товаров с сигналами.</div>';
-const ai=d.ai||{};const strengths=ai.strengths||[];const risks=ai.risks||[];
-const head=d.collection?`Коллекция «${d.collection.name}», период ${d.period.from} — ${d.period.to}. `:'';
-const summary=ai.summary||`${head}По выборке из ${d.total} отзывов: чаще всего упоминаются ${((d.themes||[]).slice(0,3).map(t=>t.name)).join(', ')||'разные темы'}. Это предварительные сигналы, а не статистически подтверждённые причины возвратов или потери продаж.`;
-const fetchLines=Object.entries(d.fetch||{}).map(([mp,x])=>`${MP_NAMES[mp]||mp}: получено ${x.fetched}, новых ${x.new}`).join(' · ');
-$('summary').innerHTML=`${d.demo?'<p class="warn">Демо-режим: показаны синтетические примеры, а не реальные отзывы покупателей.</p>':''}<p>${esc(summary)}</p>${strengths.length?`<p><b>Что уже хорошо</b><br>${strengths.map(esc).join('<br>')}</p>`:''}${risks.length?`<p><b>Что проверить</b><br>${risks.map(esc).join('<br>')}</p>`:''}${(d.notes||[]).map(n=>`<p class="warn">${esc(n)}</p>`).join('')}${d.ai_error?`<p style="color:var(--yellow)">${esc(d.ai_error)}</p>`:''}${fetchLines?`<p style="color:var(--muted);font-size:11px">Загрузка: ${esc(fetchLines)}</p>`:''}<p style="color:var(--muted);font-size:11px">Метод: ${d.ai_mode==='claude'?'AI-модель + расчёт метрик':'локальная классификация по ключевым словам; тональность — по оценке покупателя, если она есть'}</p>`;
-const recs=ai.actions||d.recommendations||[];
-$('recommendations').innerHTML=recs.map(r=>`<div class="insight"><strong><span class="priority ${r.priority==='Высокий'?'':'mid'}">${esc(r.priority||'ИДЕЯ')}</span>${esc(r.title)}</strong><p>${esc(r.detail)}</p></div>`).join('');
-const all2=[];Object.entries(d.examples||{}).forEach(([theme,items])=>items.forEach(x=>all2.push({...x,theme})));
-$('examples').innerHTML=all2.slice(0,6).map(x=>`<div class="quote"><small>${esc(x.product)} · ${esc(x.source)} · ${esc(x.theme)} ${x.rating?`· ${x.rating}/5`:''}</small><p>“${esc(x.text)}”</p>${x.url?`<small><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Открыть источник</a></small>`:''}</div>`).join('')||'Нет цитат';
-$('sources').innerHTML=Object.entries(d.sources||{}).map(([name,n])=>`<div class="productrow"><div>${esc(name)}<small>Отзывов в текущей выборке</small></div><span class="count">${n}</span></div>`).join('');
-$('status').textContent=d.demo?'ДЕМО · синтетические примеры':(d.ai_mode==='claude'?'AI подключён':'Локальный анализ');
-if(d.demo)setErr('Показаны синтетические демо-примеры. Не выдавайте их за реальные отзывы покупателей.')}
-
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.id==='tab-'+btn.dataset.tab));window.scrollTo({top:0,behavior:'smooth'});}));
-$('sampleBtn').addEventListener('click',loadSample);$('sampleBtn2').addEventListener('click',loadSample);$('fileInput').addEventListener('change',()=>{if($('fileInput').files[0])importFile()});$('analyzeBtn').addEventListener('click',analyzeCollection);
-$('dateFrom').value=today(-29);$('dateTo').value=today(0);
-updatePickButton();
-loadStatus().then(()=>loadCollections(0));
-
-
-/* ---------- Офлайн-демо: работает без сервера, помечено как демо ---------- */
-const OFFLINE_SAMPLE=(()=>{const R=(p,r,t,d)=>({source:'ДЕМО',product:p,rating:r,text:t,date:d,is_demo:true});
-const rows=[R('Платье миди',2,'Платье маломерит, взяла свой размер и не села по груди. Таблица размеров не помогла.','2026-10-03'),R('Платье миди',5,'Очень красивое, ткань приятная, села идеально.','2026-10-05'),R('Платье миди',3,'Цвет на фото другой, в жизни темнее. Пошив аккуратный.','2026-10-09'),R('Футболка базовая',2,'После первой стирки села, размер уже не тот.','2026-10-11'),R('Футболка базовая',4,'Хорошая плотная ткань за свою цену.','2026-10-14'),R('Футболка базовая',1,'Доставка задержалась на неделю, упаковка помята.','2026-10-16'),R('Брюки прямые',3,'Длина великовата, рост 165. В карточке нет замеров изделия.','2026-10-20'),R('Брюки прямые',5,'Отличная посадка, шьют хорошо.','2026-10-22')];
-return {demo:true,origin:'demo',total:8,rows_total:8,rows,avg_rating:3.1,rated_count:8,sentiment:{positive:3,negative:3,mixed:2,positive_pct:38,negative_pct:37,mixed_pct:25},
-themes:[{name:'Размер и посадка',count:4,percent:50},{name:'Ткань и пошив',count:3,percent:38},{name:'Цвет и фото',count:1,percent:12},{name:'Доставка и упаковка',count:1,percent:12}],
-products:[{name:'Платье миди',top_issue:'размер и посадка',mentions:3,reviews:3,avg_rating:3.3,repeated:true},{name:'Футболка базовая',top_issue:'усадка после стирки',mentions:2,reviews:3,avg_rating:2.3,repeated:true},{name:'Брюки прямые',top_issue:'длина',mentions:1,reviews:2,avg_rating:4}],
-ai:{summary:'Демо-пример. По выборке из 8 синтетических отзывов чаще всего упоминается размер и посадка, затем ткань и пошив. Это предварительные сигналы, а не доказанные причины возвратов.',strengths:['Покупатели хвалят ткань и аккуратный пошив.','Часть изделий садится идеально, когда размер подобран верно.'],risks:['Размер и посадка: жалобы на маломерность и длину.','Усадка после стирки у футболки.','Цвет в жизни отличается от фото.'],
-actions:[{priority:'Высокий',title:'Добавить таблицу размеров и замеры изделия',detail:'Самая частая тема отзывов. Укажите обхваты груди, талии и длину изделия прямо в карточке.'},{priority:'Средний',title:'Указать усадку и рекомендации по стирке',detail:'В отзывах о футболке повторяется усадка. Добавьте в карточку режим стирки.'},{priority:'Средний',title:'Проверить фото и цвет',detail:'Один покупатель отметил, что цвет темнее. Сверьте фото с реальным оттенком.'}]},
-examples:{'Размер и посадка':[{product:'Платье миди',source:'ДЕМО',rating:2,text:'Платье маломерит, взяла свой размер и не села по груди.'}],'Ткань и пошив':[{product:'Футболка базовая',source:'ДЕМО',rating:2,text:'После первой стирки села, размер уже не тот.'}]},
-sources:{'ДЕМО (встроенный пример)':8}}})();
-
-/* ---------- Почта: если нет почтового клиента, копируем адрес ---------- */
-function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>el.classList.remove('show'),3500)}
-document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.addEventListener('click',()=>{const addr=a.getAttribute('href').replace(/^mailto:/,'').split('?')[0];try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(addr).then(()=>toast('Адрес скопирован: '+addr)).catch(()=>toast('Напишите на '+addr))}else toast('Напишите на '+addr)}catch(e){toast('Напишите на '+addr)}}));
-/* ---------- Самостоятельный отчёт по своему ключу ---------- */
-let liveMp='open';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function liveErr(m=''){$('liveErr').textContent=m}
-document.querySelectorAll('.segbtn').forEach(b=>b.addEventListener('click',()=>{liveMp=b.dataset.mp;document.querySelectorAll('.segbtn').forEach(x=>x.classList.toggle('on',x===b));const op=liveMp==='open';$('wbFields').hidden=liveMp!=='wildberries';$('ozFields').hidden=liveMp!=='ozon';$('openHint').hidden=!op;document.querySelector('.keyhint').hidden=op;document.querySelector('.fields.two').hidden=op;$('brandLabel').textContent=op?'Название бренда':'Название отчёта (по желанию)';$('liveBrand').placeholder=op?'Название бренда, как на карточках Wildberries':'Например, название вашего бренда';markSteps()}));
-async function liveReport(){
-  liveErr('');
-  const body={marketplace:liveMp,date_from:$('liveFrom').value,date_to:$('liveTo').value,brand:$('liveBrand').value.trim()};
-  const clean=v=>String(v||'').replace(/^\s*Bearer\s+/i,'').replace(/\s+/g,'');if(liveMp==='open'){if(body.brand.length<2){liveErr('Укажите название бренда.');return}}else if(liveMp==='wildberries')body.wb_token=clean($('wbToken').value);else{const idv=String($('ozId').value||'');body.ozon_client_id=(idv.replace(/\D/g,'')||idv.trim());body.ozon_api_key=clean($('ozKey').value)}
-  const btn=$('liveBtn'),pr=$('liveProgress');const t0=Date.now();const setPr=t=>{pr.innerHTML='<span></span><div class="bar2"><i></i></div>';pr.firstChild.textContent=t+' · '+Math.round((Date.now()-t0)/1000)+' с'};btn.disabled=true;btn.textContent='Формируем отчёт…';pr.hidden=false;setPr('Шаг 4 из 4. Отправляем запрос. Если сервис «спал», первый запуск может занять до минуты');markSteps(4);
-  try{
-    const r=await fetch('/api/live/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Проверьте введённые данные.');
-    $('wbToken').value='';$('ozKey').value='';
-    for(let i=0;i<240;i++){
-      await sleep(2500);
-      const q=await fetch('/api/live/'+d.job,{cache:'no-store'});const j=await q.json().catch(()=>({}));
-      if(!q.ok)throw new Error(typeof j.detail==='string'?j.detail:'Не удалось получить статус отчёта.');
-      setPr('Шаг 4 из 4. '+(j.progress||'Работаем'));
-      if(j.status==='error')throw new Error(j.error||'Не удалось сформировать отчёт.');
-      if(j.status==='done'){render(j.result);pr.hidden=true;markSteps(5);$('metrics').scrollIntoView({behavior:'smooth'});return}
-    }
-    throw new Error('Отчёт формируется слишком долго. Уменьшите период и повторите.');
-  }catch(e){pr.hidden=true;markSteps(0);liveErr(e.message==='Failed to fetch'?'Нет связи с сервером. Откройте сайт по ссылке сервиса (не файлом с телефона) и повторите.':e.message)}
-  finally{btn.disabled=false;btn.textContent='Получить отчёт'}
-}
-$('liveBtn').addEventListener('click',liveReport);
-$('liveFrom').value=today(-89);$('liveTo').value=today(0);
-
-/* ---------- Отметки шагов ---------- */
-function markSteps(force){
-  const li=document.querySelectorAll('#howSteps li');if(!li.length)return;
-  const tokenOk=liveMp==='open'?$('liveBrand').value.trim().length>=2:liveMp==='wildberries'?$('wbToken').value.trim().length>20:($('ozId').value.trim()&&$('ozKey').value.trim().length>10);
-  const periodOk=!!($('liveFrom').value&&$('liveTo').value);
-  let done=[true,!!tokenOk,!!tokenOk&&periodOk,false];let cur=!tokenOk?1:(!periodOk?2:3);
-  if(force===4){done=[true,true,true,false];cur=3}
-  if(force===5){done=[true,true,true,true];cur=-1}
-  li.forEach((el,i)=>{el.classList.toggle('done',!!done[i]);el.classList.toggle('cur',i===cur)});
-}
-['wbToken','ozId','ozKey','liveFrom','liveTo','liveBrand'].forEach(id=>$(id).addEventListener('input',()=>markSteps()));
-document.querySelectorAll('.segbtn').forEach(b=>b.addEventListener('click',()=>markSteps()));
-markSteps();
-</script><script>
-(function(){
-const $$=s=>[...document.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=RM||matchMedia('(max-width:900px)').matches||matchMedia('(pointer:coarse)').matches;
-const hd=document.getElementById('hd'),pg=document.getElementById('prog');
-const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,lp=(a,b,t)=>a+(b-a)*t;
-function split(el){const ws=[];(function walk(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.appendChild(document.createTextNode(p));else{const w=document.createElement('span');w.className='rw';w.textContent=p;f.appendChild(w);ws.push(w)}});c.replaceWith(f)}else if(c.nodeType===1)walk(c)})})(el);el._w=ws}
-$$('.rtx').forEach(split);
-const A=[196,203,198],B=[20,41,31];
-function reveal(){const vh=innerHeight;$$('.rtx').forEach(el=>{if(!el.offsetParent)return;const r=el.getBoundingClientRect();if(LITE&&el._dn)return;if(r.bottom<-60||r.top>vh+60)return;if(LITE)el._dn=1;const p=LITE?1:cl((vh*.9-r.top)/(r.height+vh*.3),0,1),n=el._w.length;el._w.forEach((w,k)=>{const t=cl(p*(n+6)-k,0,6)/6;w.style.color='rgb('+A.map((a,i)=>Math.round(lp(a,B[i],t))).join(',')+')'})})}
-function story(sec){if(!sec.offsetParent)return;const r=sec.getBoundingClientRect(),vh=innerHeight,vw=document.documentElement.clientWidth,tot=r.height-vh;if(tot<=0)return;
- const P0=cl(-r.top/tot,0,1),mob=vw<=900,P=mob?cl(P0*1.5,0,1):P0,box=sec.querySelector('.box'),side=sec.querySelector('.side'),fig=sec.querySelector('.fig'),items=sec.querySelectorAll('.sl li'),n=items.length;
- if(LITE){const kk=Math.round(P*60)+'|'+vw+'|'+vh;if(sec._k===kk)return;sec._k=kk}
- const K0={x:vw*.5,y:vh*.62,w:vw*.4,h:vh*.42},K1={x:20,y:20,w:vw-40,h:vh-40},K2=mob?{x:16,y:84,w:vw-32,h:vh*.46}:{x:vw*.06,y:vh*.175,w:vw*.58,h:vh*.755};
- let a,b,t,o=1;
- if(RM){a=K2;b=K2;t=0}else if(P<.1){a=K0;b=K0;t=0;o=ez(P/.1);}else if(P<.26){a=K0;b=K1;t=ez((P-.1)/.16)}else if(P<.34){a=K1;b=K1;t=0}else if(P<.48){a=K1;b=K2;t=ez((P-.34)/.14)}else{a=K2;b=K2;t=0}
- const yo=(!RM&&P<.1)?(1-o)*vh*.12:0;
- box.style.left=lp(a.x,b.x,t)+'px';box.style.top=(lp(a.y,b.y,t)+yo)+'px';box.style.width=lp(a.w,b.w,t)+'px';box.style.height=lp(a.h,b.h,t)+'px';box.style.opacity=o;
- const so=RM?1:(mob?ez(cl((P-.48)/.04,0,1)):ez(cl((P-.42)/.08,0,1)));side.style.opacity=so;
- const idx=P<.5?0:Math.min(n-1,Math.floor((P-.5)/.5*n));
- fig.dataset.s=idx+1;items.forEach((li,i)=>li.classList.toggle('on',i===idx));sec.querySelectorAll('.pn1').forEach((p,i)=>p.classList.toggle('on',i===idx));
- sec.querySelectorAll('[data-w]').forEach(e=>e.textContent=245+Math.round(P*70));sec.querySelectorAll('[data-h]').forEach(e=>e.textContent=283+Math.round(P*60))}
-const xy=document.getElementById('xy');
-document.addEventListener('pointermove',e=>{const bx=e.target.closest&&e.target.closest('.box');if(!bx||!xy)return;const r=bx.getBoundingClientRect();xy.innerHTML='X '+String(Math.round(e.clientX-r.left)).padStart(3,'0')+'<br>Y '+String(Math.round(e.clientY-r.top)).padStart(3,'0')},{passive:true});
-let tk=false;function frame(){tk=false;const y=scrollY,m=document.documentElement.scrollHeight-innerHeight;pg.style.transform='scaleX('+(m>0?y/m:0)+')';hd.classList.toggle('sc',y>30);hd.classList.toggle('mini',y>innerHeight*.8);reveal();$$('.story').forEach(story)}
-function req(){if(!tk){tk=true;requestAnimationFrame(frame)}}
-addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
-document.addEventListener('click',e=>{if(e.target.closest('.tab')){window.scrollTo(0,0);setTimeout(frame,60)}const d=e.target.closest('[data-click]');if(d){const t=document.getElementById(d.dataset.click);if(t)t.click()}});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(frame);
-const sel='.tool>*,.planwrap,.pilot,.cross,.ctas,.backed,.foot';
-if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.05});$$(sel).forEach(el=>{el.classList.add('rv');io.observe(el)});setTimeout(()=>$$('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in')}),1200)}
-frame();
+<tr><td>Рост, вес и тип фигуры в виджете WOS Fit на сайте бренда</td><td>Расчёт рекомендации размера</td><td>Расчёт выполняется локально в браузере; данные не связываются с cookie, IP, почтой и телефоном, не собираются и не передаются</td></tr>
+<tr><td>Выбор по cookie</td><td>Запомнить выбор</td><td>В вашем браузере (localStorage)</td></tr></table>
+<p>Аккаунт, вход и оплата работают на основном сайте и регулируются его политикой конфиденциальности. Ссылки на демо (GitHub Pages) и кейсы ведут на внешние сайты со своими правилами. Вы можете запросить сведения о своих данных или отозвать согласие, написав оператору.</p></template><template id="t-cookie"><h2>Cookie</h2><p>Эта страница не устанавливает cookie. В браузере (localStorage) сохраняется только ваш выбор в окне о cookie. Виджет WOS Fit не использует cookie для связи введённых роста и веса с покупателем. Аналитические и рекламные cookie не используются.</p></template><template id="t-info"><h2>Контакты</h2><p>Почта: <a href="mailto:maratandrejcenko8@mail.ru">maratandrejcenko8@mail.ru</a></p><p>Telegram: <a href="https://t.me/marat_ws" target="_blank" rel="noopener">@marat_ws</a></p><p>Instagram: <a href="https://www.instagram.com/maratu522/" target="_blank" rel="noopener">@maratu522</a></p><p>Исполнитель: <mark>[ФИО]</mark>, самозанятый, ИНН 251114225462.</p></template><script>
+(function(){var d=document,hd=d.getElementById('hd'),dr=d.getElementById('drw'),wb=d.getElementById('drwb'),bg=d.getElementById('bgb');
+function dm(o){dr.classList.toggle('on',o);wb.classList.toggle('on',o);dr.setAttribute('aria-hidden',!o);bg.setAttribute('aria-expanded',o)}
+bg.onclick=function(){dm(!dr.classList.contains('on'))};wb.onclick=function(){dm(false)};
+d.querySelectorAll('.drw .acc').forEach(function(a){a.onclick=function(){var s=d.getElementById(a.getAttribute('aria-controls')),o=!s.classList.contains('on');
+d.querySelectorAll('.drw .acc').forEach(function(x){x.setAttribute('aria-expanded','false');d.getElementById(x.getAttribute('aria-controls')).classList.remove('on')});
+if(o){s.classList.add('on');a.setAttribute('aria-expanded','true')}}});
+var m=d.getElementById('lgm'),b=d.getElementById('lgd');
+function op(k){var t=d.getElementById('t-'+k);if(!t)return;b.innerHTML='';b.appendChild(t.content.cloneNode(true));m.hidden=false;m.scrollTop=0;d.documentElement.style.overflow='hidden'}
+function cl(){m.hidden=true;d.documentElement.style.overflow=''}
+d.addEventListener('click',function(e){var a=e.target.closest('[data-d]');if(a){e.preventDefault();dm(false);op(a.getAttribute('data-d'));return}
+if(e.target.closest('.lgx')||e.target===m)cl();if(e.target.closest('.drw a'))dm(false)});
+d.addEventListener('keydown',function(e){if(e.key==='Escape'){cl();dm(false)}});
+function story(s){var r=s.getBoundingClientRect(),vh=innerHeight,tot=r.height-vh;if(tot<=0)return;var p=Math.min(1,Math.max(0,-r.top/tot)),ps=s.querySelectorAll('.pn1'),ls=s.querySelectorAll('.sl li'),n=ps.length,i=Math.min(n-1,Math.floor(p*n));
+ps.forEach(function(x,k){x.classList.toggle('on',k===i)});ls.forEach(function(x,k){x.classList.toggle('on',k===i)})}
+var tk=false;function fr(){tk=false;hd.classList.toggle('sc',scrollY>30);d.querySelectorAll('.story').forEach(story)}
+addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(fr)}},{passive:true});addEventListener('resize',fr);fr();
+var els=d.querySelectorAll('.planwrap,.ctas,.backed,.rtxs,.foot');
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.05});els.forEach(function(x){x.classList.add('rv');io.observe(x)});setTimeout(function(){d.querySelectorAll('.rv:not(.in)').forEach(function(x){if(x.getBoundingClientRect().top<innerHeight)x.classList.add('in')})},1200)}
+var c=d.getElementById('lgc');try{if(!localStorage.getItem('wt_ck'))c.style.display='flex'}catch(x){c.style.display='flex'}
+c.querySelector('button').onclick=function(){try{localStorage.setItem('wt_ck','1')}catch(x){}c.style.display='none'};
 })();
-</script><script>
-(function(){
-var S={fio:'Ульмаскулов Марат Альбертович',inn:'251114225462',email:'maratandrejcenko8@icloud.com'},K='wos_cookie',d=document,m=d.getElementById('lgm'),c=d.getElementById('lgc'),b=d.getElementById('lgd');
-function fill(r){r.querySelectorAll('[data-s]').forEach(function(e){var v=S[e.getAttribute('data-s')];if(v)e.replaceWith(d.createTextNode(v))});r.querySelectorAll('[data-mail]').forEach(function(a){if(S.email){a.href='mailto:'+S.email;a.textContent=S.email}})}
-function show(){m.hidden=false;m.scrollTop=0}
-function op(k){var t=d.getElementById('t-'+k);if(!t)return;b.innerHTML='';b.appendChild(t.content.cloneNode(true));fill(b);show();try{history.replaceState(null,'','#'+k)}catch(e){}}
-function cl(){m.hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}
-window.wosOpen=function(html){b.innerHTML=html;show()};window.wosClose=cl;
-fill(d);
-d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-d]');if(a){e.preventDefault();op(a.getAttribute('data-d'))}
-if(e.target===m||(e.target.closest&&e.target.closest('.lgx')))cl();if(e.target.hasAttribute&&e.target.hasAttribute('data-r')){try{localStorage.removeItem(K)}catch(x){}cl();c.style.display='flex'}});
-d.addEventListener('keydown',function(e){if(e.key==='Escape')cl()});
-var v=null;try{v=localStorage.getItem(K)}catch(e){}window.wosAnalyticsAllowed=(v==='ok');if(!v)c.style.display='flex';
-c.addEventListener('click',function(e){var a=e.target.getAttribute('data-c');if(!a)return;try{localStorage.setItem(K,a)}catch(x){}c.style.display='none';window.wosAnalyticsAllowed=(a==='ok')});
-var hh=location.hash.slice(1);if(hh==='privacy'||hh==='oferta'||hh==='cookie')op(hh);
-})();
-</script><script>
-(function(){
-var d=document,$=function(i){return d.getElementById(i)},on=false,pv=/[?&]auth=1(&|$)/.test(location.search)||location.protocol==='file:',user=null,email='',tm=null,via='email',nonce='',meth={};
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function api(p,m,b){var o={method:m||'GET',headers:{'X-Requested-With':'wos'}};if(b){o.headers['Content-Type']='application/json';o.body=JSON.stringify(b)}
-return fetch(p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Ошибка '+r.status);return j})})}
-var ag=$('ag'),f1=$('ag1'),f2=$('ag2'),er=$('age');
-function err(t){er.textContent=t||''}
-function gate(v){ag.hidden=!v;d.body.style.overflow=v?'hidden':'';if(v)err('')}
-function setUser(u){user=u;var b=$('acb');b.hidden=true;b.textContent=u?'Аккаунт':'Войти';try{account()}catch(x){}}
-function step(n,link){var one=n===1;f1.hidden=!one||!meth.email;$('agtg').hidden=!one||!meth.telegram;$('agor').hidden=!one||!(meth.telegram&&meth.email);$('agk').parentNode.hidden=!one;f2.hidden=one;err('');
-if(!one){var t=$('agt');t.textContent='';$('agcd').value='';
-if(via==='tg'){t.appendChild(d.createTextNode('1. Откройте бота и нажмите Start. 2. Бот пришлёт код. 3. Введите его ниже. Ссылка действует 10 минут.'));
-if(link&&/^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[A-Za-z0-9_-]+$/.test(link)){var a=d.createElement('a');a.className='btn secondary';a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Открыть бота в Telegram';a.style.marginTop='12px';t.appendChild(a)}}
-else t.textContent='Мы отправили код на '+email+'. Он действует 10 минут.';cool(via==='tg'?20:60)}
-gate(true)}
-function cool(s){var b=$('agre');clearTimeout(tm);b.disabled=true;(function t(){if(s<=0){b.disabled=false;b.textContent='Отправить код ещё раз';return}b.textContent='Отправить код ещё раз ('+s+' с)';s--;tm=setTimeout(t,1000)})()}
-function ask(){var b=$('agb1');b.disabled=true;b.textContent='Отправляем код…';err('');via='email';return api('/api/auth/request','POST',{email:email,consent:true}).then(function(){step(2)}).catch(function(e){if(/уже отправлен/.test(e.message))step(2);else err(e.message)}).then(function(){b.disabled=false;b.textContent='Получить код'})}
-function tgStart(){var b=$('agtg');b.disabled=true;b.textContent='Готовим ссылку…';err('');via='tg';return api('/api/auth/tg/start','POST',{consent:true}).then(function(r){nonce=r.nonce;step(2,r.link)}).catch(function(e){err(e.message)}).then(function(){b.disabled=false;b.textContent='Войти через Telegram'})}
-function consent(){if(!$('agk').checked){err('Отметьте согласие на обработку данных.');return false}return true}
-$('agtg').addEventListener('click',function(){if(consent())tgStart()});
-f1.addEventListener('submit',function(e){e.preventDefault();email=$('agm').value.trim().toLowerCase();
-if(!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(email)){err('Проверьте адрес почты.');return}
-if(consent())ask()});
-f2.addEventListener('submit',function(e){e.preventDefault();var c=$('agcd').value.replace(/\D/g,'');if(c.length!==6){err('Введите 6 цифр кода.');return}
-var b=$('agb2');b.disabled=true;b.textContent='Проверяем…';err('');
-(via==='tg'?api('/api/auth/tg/verify','POST',{nonce:nonce,code:c}):api('/api/auth/verify','POST',{email:email,code:c})).then(function(r){setUser(r.user);gate(false);try{sessionStorage.removeItem('wos_skip')}catch(x){}if(window.toast)toast('Вы вошли как '+(r.user.label||r.user.email))}).catch(function(x){err(x.message)}).then(function(){b.disabled=false;b.textContent='Войти'})});
-$('agre').addEventListener('click',function(){via==='tg'?tgStart():ask()});
-$('agch').addEventListener('click',function(){clearTimeout(tm);step(1)});
-$('ags').addEventListener('click',function(){try{sessionStorage.setItem('wos_skip','1')}catch(x){}gate(false)});
-$('acb').addEventListener('click',function(){if(!user){try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1);return}if(window.openDash)openDash('account')});
-function account(){
-var rep=$('dsRep'),acc=$('dsAcc'),bi=$('dsBalInfo');if(!rep||!acc)return Promise.resolve();
-if(!user){var m='<p>Войдите, чтобы сохранять разборы, пополнять баланс и видеть историю.</p><p><button class="btn" type="button" data-login style="height:46px">Войти</button></p>';rep.className='';acc.className='';rep.innerHTML=m;acc.innerHTML=m;if(bi)bi.textContent='Войдите, чтобы видеть баланс. Оплатить можно и без входа: единицы зачислим на аккаунт с указанной почтой.';return Promise.resolve()}
-return api('/api/me/reports').then(function(r){return api('/api/me').then(function(m){return [r,m.user]})}).then(function(a){var it=a[0].items||[],u=a[1];rep.className='';acc.className='';
-if(bi)bi.innerHTML='Баланс: <b>'+esc(u.credits)+'</b> разборов.';
-rep.innerHTML=it.length?it.map(function(x){return '<div class="dsrow"><div><a data-rep="'+esc(x.id)+'">'+esc(x.title)+'</a><small>Отзывов: '+esc(x.total)+' · '+new Date(x.created_at*1000).toLocaleDateString('ru-RU')+'</small></div></div>'}).join(''):'<p>Пока пусто: новые разборы сохраняются здесь автоматически.</p>';
-acc.innerHTML='<div class="dsrow"><div>Вы вошли как<small>'+esc(u.label||u.email)+'</small></div></div><div class="dsrow"><div>Баланс<small>'+esc(u.credits)+' разборов</small></div><a data-pay>Пополнить</a></div><p style="margin-top:18px"><button class="btn secondary" data-lo type="button" style="height:44px">Выйти</button></p><p><a data-del>Удалить аккаунт и данные</a></p>'}).catch(function(e){if(window.toast)toast(e.message)})}
-function out(){setUser(null);wosClose();try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1)}
-d.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
-var r=t.closest('[data-rep]');if(r){api('/api/me/reports/'+encodeURIComponent(r.getAttribute('data-rep'))).then(function(x){x.__saved=1;if(window.openDash)openDash('new');render(x);setTimeout(function(){var mt=$('metrics');if(mt)mt.scrollIntoView({behavior:'smooth',block:'start'})},80)}).catch(function(x){if(window.toast)toast(x.message)});return}
-if(t.closest('[data-pay]')){if(window.openDash)openDash('balance');return}
-if(t.closest('[data-login]')){try{sessionStorage.removeItem('wos_skip')}catch(x){}step(1);return}
-if(t.closest('[data-lo]')){api('/api/auth/logout','POST').catch(function(){}).then(out);return}
-if(t.closest('[data-del]')){if(confirm('Удалить аккаунт, сохранённые разборы и баланс без возможности восстановления?'))api('/api/me','DELETE').then(out).catch(function(x){if(window.toast)toast(x.message)})}});
-if(typeof window.render==='function'){var _r=window.render;window.render=function(x){_r.apply(this,arguments);
-if(user&&x&&!x.demo&&!x.__saved){x.__saved=1;api('/api/me/reports','POST',{report:x}).then(function(){if(window.toast)toast('Разбор сохранён в аккаунте')}).catch(function(){})}}}
-window.wosUser=function(){return user};
-api('/api/auth/status').then(function(s){on=!!s.enabled;meth=s.methods||{};if(!on&&pv)meth={telegram:true,email:true};setUser(s.user||null);var sk=false;try{sk=!!sessionStorage.getItem('wos_skip')}catch(x){}$('agn').hidden=on;if((on||pv)&&!s.user&&!sk)step(1)}).catch(function(){if(pv){meth={telegram:true,email:true};setUser(null);$('agn').hidden=false;step(1)}});
-})();
-</script><script>
-(function(){
-var PLANS=[
-{id:1,n:1,price:1500,title:'Один разбор',per:'1 500 ₽ за разбор',feat:['1 разбор бренда или коллекции','Единица действует 12 месяцев','Чтобы попробовать на одном бренде']},
-{id:2,n:10,price:10000,title:'Пакет 10 разборов',per:'1 000 ₽ за разбор',feat:['10 разборов на балансе','Единицы действуют 12 месяцев','Для регулярной работы']},
-{id:3,n:10,price:12000,title:'Максимум',per:'За +2 000 ₽ к пакету: месяц подписки',hot:true,feat:['10 разборов сразу','30 дней подписки: до 2 разборов в день','До 70 разборов за первый месяц','Неиспользованные за сутки не копятся']}];
-var TG='https://t.me/marat_ws',d=document,g=d.getElementById('planGrid');if(!g)return;
-function rub(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+'\u00a0₽'}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function byId(i){return PLANS.filter(function(x){return x.id===i})[0]}
-g.innerHTML=PLANS.map(function(p){return '<div class="plan'+(p.hot?' hot':'')+'">'+(p.hot?'<span class="badge">Выгоднее всего</span>':'')+'<div class="pn">'+p.title+'</div><div class="pc">'+rub(p.price)+'</div><p class="per">'+p.per+'</p><ul class="pf">'+p.feat.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><div class="sp"></div><button class="btn'+(p.hot?'':' secondary')+'" type="button" data-plan="'+p.id+'">Оплатить</button></div>'}).join('');
-var m=d.createElement('div');m.className='pm';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','pmh');
-m.innerHTML='<div class="pmb"><button class="lgx" type="button" aria-label="Закрыть" data-pmx>×</button><h2 id="pmh">Оплата</h2><p class="pmn" style="margin:0">Три шага: пакет, контакты, согласие с офертой.</p><form id="pmf" novalidate><h3>1. Выберите пакет</h3><div class="pmo" id="pmo"></div><h3>2. Контакты</h3><div class="fields"><label for="pmn1">Имя</label><input id="pmn1" type="text" maxlength="80" autocomplete="name" placeholder="Как к вам обращаться"><label for="pme">Почта</label><input id="pme" type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="name@example.com"><label for="pmt">Telegram (по желанию)</label><input id="pmt" type="text" maxlength="64" autocomplete="off" placeholder="@username"></div><h3>3. Согласие</h3><label class="pmc"><input type="checkbox" id="pmk"><span>Я принимаю <a data-d="oferta">Публичную оферту</a> и даю согласие на обработку имени и контактов по <a data-d="privacy">Политике конфиденциальности</a>.</span></label><div class="pmt"><span>К оплате</span><b id="pmsum"></b></div><div class="error" id="pme2" role="alert"></div><button class="btn big" type="submit" id="pmgo">Перейти к оплате</button><p class="pmn">Оплата проходит на странице Robokassa. Чек самозанятого придёт на почту, единицы зачислим на аккаунт с этой почтой.</p><div class="pms" id="pms" hidden></div></form></div>';
-var g2=d.getElementById('dsPlans');if(g2){g2.innerHTML=g.innerHTML;g2.addEventListener('click',function(e){var b=e.target.closest('[data-plan]');if(b)open(+b.getAttribute('data-plan'))})}
-d.body.appendChild(m);
-var sel=1,po=d.getElementById('pmo'),sum=d.getElementById('pmsum'),er=d.getElementById('pme2'),st=d.getElementById('pms'),last=null;
-function paint(){po.innerHTML=PLANS.map(function(p){return '<label class="po'+(p.id===sel?' on':'')+'"><input type="radio" name="pmp" value="'+p.id+'"'+(p.id===sel?' checked':'')+'><span><b>'+p.title+'</b><small>'+(p.id===3?'10 разборов и месяц подписки, до 2 в день':p.n+' '+(p.n===1?'разбор':'разборов'))+'</small></span><em>'+rub(p.price)+'</em></label>'}).join('');sum.textContent=rub(byId(sel).price)}
-function open(id){sel=id;paint();er.textContent='';st.hidden=true;last=d.activeElement;var u=window.wosUser&&window.wosUser();var e=d.getElementById('pme');if(u&&u.email&&!e.value)e.value=u.email;m.hidden=false;d.documentElement.style.overflow='hidden';setTimeout(function(){d.getElementById('pmn1').focus()},30)}
-function close(){m.hidden=true;d.documentElement.style.overflow='';if(last&&last.focus)last.focus()}
-g.addEventListener('click',function(e){var b=e.target.closest('[data-plan]');if(b)open(+b.getAttribute('data-plan'))});
-po.addEventListener('change',function(e){if(e.target.name==='pmp'){sel=+e.target.value;paint()}});
-m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-pmx]'))close();var a=e.target.closest('[data-d]');if(a&&m.contains(a)){e.preventDefault();var t=d.querySelector('.footer-links [data-d="'+a.getAttribute('data-d')+'"]');if(t)t.click()}});
-d.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close()});
-d.getElementById('pmf').addEventListener('submit',function(e){e.preventDefault();var p=byId(sel),nm=d.getElementById('pmn1').value.trim(),em=d.getElementById('pme').value.trim(),tg=d.getElementById('pmt').value.trim();
-if(nm.length<2){er.textContent='Укажите имя.';return}
-if(!/^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s.]{2,}$/.test(em)){er.textContent='Проверьте почту: нужен адрес вида name@example.com.';return}
-if(!d.getElementById('pmk').checked){er.textContent='Поставьте галочку согласия с офертой и политикой.';return}
-er.textContent='';var go=d.getElementById('pmgo');go.disabled=true;go.textContent='Готовим оплату…';st.hidden=true;
-function tgFallback(msg){var tx='Здравствуйте! Хочу оплатить «'+p.title+'» WOS VoC за '+p.price+' ₽ через Robokassa. Имя: '+nm+'. Почта: '+em+(tg?'. Telegram: '+tg:'')+'. Оферту принимаю.';window.open(TG+'?text='+encodeURIComponent(tx),'_blank','noopener');st.textContent=msg;st.hidden=false}
-fetch('/api/pay/create',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'wos'},body:JSON.stringify({plan:p.id,name:nm,email:em,telegram:tg,consent:true})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,s:r.status,j:j}})}).then(function(x){
-if(x.ok&&x.j&&typeof x.j.url==='string'&&/^https:\/\/([a-z0-9-]+\.)*robokassa\.(ru|com)\//i.test(x.j.url)){st.textContent='Переходим на страницу оплаты Robokassa…';st.hidden=false;window.location.href=x.j.url}
-else if(x.s===404||x.s===501||x.s===503){tgFallback('Приём оплаты через Robokassa на сайте ещё подключается. Мы открыли Telegram с готовой заявкой: отправьте её, и мы пришлём ссылку на оплату.')}
-else{er.textContent=(x.j&&typeof x.j.detail==='string')?x.j.detail:'Не удалось создать оплату. Попробуйте ещё раз или напишите в Telegram.'}
-}).catch(function(){tgFallback('Нет связи с сервером оплаты. Мы открыли Telegram с готовой заявкой: отправьте её, и мы пришлём ссылку на оплату.')}).then(function(){go.disabled=false;go.textContent='Перейти к оплате'})});
-})();
-</script><script>(function(){const t=document.querySelector('.tool');if(!t)return;t.classList.add('results-hide');function chk(){if(document.querySelector('#themes .theme,#allReviews .review-card,#summary strong,#examples .quote'))t.classList.remove('results-hide')}
-['themes','allReviews','summary','examples'].forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(chk).observe(e,{childList:true,subtree:true,attributes:true})});chk()})();</script><script>(function(){var h=document.getElementById("hd");function s(){document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")}s();addEventListener("resize",s);addEventListener("load",s);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(s)})();</script><script>
-(function(){
-var d=document,$=function(i){return d.getElementById(i)},dash=$('dash'),bg=$('bgb'),drw=$('drw'),drwb=$('drwb'),MAP={data:'new',balance:'account',new:'new',reports:'reports',account:'account'};
-function menu(v){drw.classList.toggle('on',v);drwb.classList.toggle('on',v);bg.classList.toggle('x',v);bg.setAttribute('aria-expanded',v?'true':'false');drw.setAttribute('aria-hidden',v?'false':'true')}
-function show(n){n=MAP[n]||'new';d.querySelectorAll('.dsec').forEach(function(s){s.classList.toggle('on',s.id==='ds-'+n)});d.querySelectorAll('[data-ds]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ds')===n)});var m=d.querySelector('.dmain');if(m)m.scrollTop=0;return n}
-window.openDash=function(n){menu(false);dash.hidden=false;d.documentElement.style.overflow='hidden';n=show(n);try{history.replaceState(null,'','#panel-'+n)}catch(e){}};
-window.closeDash=function(){dash.hidden=true;d.documentElement.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
-bg.addEventListener('click',function(){menu(!drw.classList.contains('on'))});
-drwb.addEventListener('click',function(){menu(false)});
-d.addEventListener('keydown',function(e){if(e.key==='Escape'){if(drw.classList.contains('on'))menu(false);else if(!dash.hidden)closeDash()}});
-d.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
-var a=t.closest('[data-dash]');if(a){e.preventDefault();openDash(a.getAttribute('data-dash'));return}
-var s=t.closest('[data-ds]');if(s){show(s.getAttribute('data-ds'));return}
-if(t.closest('[data-dclose]')){e.preventDefault();closeDash();return}
-if(t.closest('[data-go]')&&window.wosClose)window.wosClose();
-if(drw.classList.contains('on')&&t.closest('#drw a'))menu(false)});
-var h=location.hash.match(/^#panel-(\w+)/);if(h)openDash(h[1]);
-})();
-</script>
-</body></html>
+</script></body></html>
