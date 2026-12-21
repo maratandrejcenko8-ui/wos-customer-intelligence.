@@ -54,10 +54,6 @@ def db():
                 conn.execute('ALTER TABLE users ADD COLUMN label TEXT')
             except sqlite3.OperationalError:
                 pass
-            try:
-                conn.execute('ALTER TABLE users ADD COLUMN sub_until INTEGER')
-            except sqlite3.OperationalError:
-                pass
             conn.commit()
             _ready = True
         yield conn
@@ -69,8 +65,12 @@ def db():
         conn.close()
 
 
+def brevo_ready():
+    return bool(os.getenv('BREVO_API_KEY', '').strip() and os.getenv('MAIL_FROM', '').strip())
+
+
 def smtp_ready():
-    return bool(os.getenv('SMTP_USER', '').strip() and os.getenv('SMTP_PASS', '').strip())
+    return brevo_ready() or bool(os.getenv('SMTP_USER', '').strip() and os.getenv('SMTP_PASS', '').strip())
 
 
 def tg_token():
@@ -82,7 +82,25 @@ def enabled():
 
 
 # ---- почта (нужен платный Render: на бесплатном SMTP-порты закрыты) ----
+def send_mail_api(to, code):
+    site = os.getenv('SITE_URL', '').strip().rstrip('/')
+    text = ('Ваш код для входа в WOS VoC: %s\n\nКод действует 10 минут. Если вы не запрашивали код, просто проигнорируйте это письмо.\n'
+            'Мы используем вашу почту только для входа и связи по аккаунту.%s\n' % (code, ('\nПолитика конфиденциальности: ' + site + '/#privacy') if site else ''))
+    body = {'sender': {'name': 'WOS VoC', 'email': os.getenv('MAIL_FROM', '').strip()}, 'to': [{'email': to}],
+            'subject': 'Код входа WOS VoC: %s' % code, 'textContent': text}
+    req = urllib.request.Request('https://api.brevo.com/v3/smtp/email', data=json.dumps(body).encode('utf-8'), method='POST',
+                                 headers={'api-key': os.getenv('BREVO_API_KEY', '').strip(), 'content-type': 'application/json', 'accept': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            r.read()
+    except Exception as e:
+        print('mail api error: %s %s' % (type(e).__name__, str(e)[:200]), flush=True)
+        raise MailError(type(e).__name__)
+
+
 def send_mail(to, code):
+    if brevo_ready():
+        return send_mail_api(to, code)
     user = os.getenv('SMTP_USER', '').strip()
     host = os.getenv('SMTP_HOST', 'smtp.mail.me.com').strip()
     port = int(os.getenv('SMTP_PORT', '587') or 587)
@@ -223,25 +241,9 @@ def get_user(request):
     if not token or len(token) > 100:
         return None
     with db() as conn:
-        row = conn.execute('SELECT u.id,u.email,u.credits,u.label,u.sub_until FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?',
+        row = conn.execute('SELECT u.id,u.email,u.credits,u.label FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?',
                            (hashlib.sha256(token.encode()).hexdigest(), _now())).fetchone()
     return dict(row) if row else None
-
-
-def add_credit(ident, units, sub_days=0):
-    """Зачисляет единицы (и при sub_days > 0 продлевает подписку) аккаунту с ident. True, если аккаунт найден."""
-    ident = str(ident or '').strip().lower()
-    if not ident:
-        return False
-    with db() as conn:
-        row = conn.execute('SELECT id, sub_until FROM users WHERE email=?', (ident,)).fetchone()
-        if not row:
-            return False
-        sub = row['sub_until']
-        if sub_days:
-            sub = max(_now(), sub or 0) + int(sub_days) * 86400
-        conn.execute('UPDATE users SET credits=credits+?, sub_until=? WHERE id=?', (int(units), sub, row['id']))
-    return True
 
 
 def _need_user(request):
@@ -252,7 +254,7 @@ def _need_user(request):
 
 
 def _public(u):
-    return {'email': u['email'], 'label': u.get('label') or u['email'], 'credits': u['credits'], 'sub_until': u.get('sub_until')}
+    return {'email': u['email'], 'label': u.get('label') or u['email'], 'credits': u['credits']}
 
 
 def _start_session(conn, request, response, ident, label, consent_at):
